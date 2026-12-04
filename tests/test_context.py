@@ -166,8 +166,10 @@ class Gather(unittest.TestCase):
                 return {"chart": {"result": [{"meta": {}, "timestamp": ts, "indicators": {"quote": [{"close": [100 + i for i in range(300)], "volume": [5] * 300}]}}]}}
             raise OSError("hang")
 
-        ctx = cx.gather("http://top", Path("/nonexistent"), fetch, fake_text, date(2026, 12, 4), NOW)
-        self.assertEqual(sum("http://top" in u for u in calls), 1)
+        with mock.patch.object(cx.time, "sleep") as nap:
+            ctx = cx.gather("http://top", Path("/nonexistent"), fetch, fake_text, date(2026, 12, 4), NOW)
+        self.assertEqual([u for u in calls if "http://top" in u], ["http://top/api/health"] * 3)
+        self.assertEqual(nap.call_count, 2)
         self.assertIn("top", ctx["errors"])
         self.assertEqual(ctx["indices"]["NIFTY50"]["source"], "Yahoo")
         self.assertEqual(ctx["indices"]["NIFTY50"]["tech"]["trend"], "Up")
@@ -412,3 +414,31 @@ class DemoContext(unittest.TestCase):
     def test_server_demo_provider_uses_demo_context(self):
         src = (Path(cx.__file__).parent / "server.py").read_text()
         self.assertIn("context.demo if", src)
+
+
+class HealthRetry(unittest.TestCase):
+    def test_slow_first_answer_still_counts(self):
+        calls = []
+
+        def fetch(url):
+            calls.append(url)
+            if len(calls) == 1:
+                raise TimeoutError("slow")
+            return {"ok": True}
+        self.assertTrue(cx.top_alive("http://t", fetch, pause=0))
+        self.assertEqual(len(calls), 2)
+
+    def test_gives_up_after_tries(self):
+        calls = []
+        self.assertFalse(cx.top_alive("http://t", lambda u: calls.append(u) or {"ok": False}, tries=3, pause=0))
+        self.assertEqual(len(calls), 3)
+
+
+class HypothesisLabel(unittest.TestCase):
+    def test_big_label_names_the_metric_not_the_stock(self):
+        run = {"survivors": [{"symbol": "RELIANCE", "family": "mean_reversion", "sharpe_oos": 3.47, "dsr": 0.97, "trades": 40,
+                              "id": "x", "last_validated": "2026-12-04"}] * 2}
+        cards = snapshot._survivors(run)
+        self.assertEqual([c["short"] for c in cards[:2]], ["Hyp 1 Sharpe", "Hyp 2 Sharpe"])
+        self.assertEqual(cards[0]["value"], "3.47")
+        self.assertTrue(all("RELIANCE" not in c["short"] for c in cards))

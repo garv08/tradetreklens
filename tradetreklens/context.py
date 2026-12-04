@@ -20,6 +20,7 @@ import io
 import json
 import os
 import re
+import time
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
@@ -323,11 +324,18 @@ def news(text: Callable[[str], str], now: datetime) -> tuple[dict, dict]:
     return (n, {}) if n else ({}, {"news": "no headlines"})
 
 
-def top_alive(top_url: str, fetch: Callable[[str], dict]) -> bool:
-    try:
-        return bool(fetch(f"{top_url}/api/health").get("ok"))
-    except Exception:  # noqa: BLE001
-        return False
+def top_alive(top_url: str, fetch: Callable[[str], dict], tries: int = 3, pause: float = 2.0) -> bool:
+    """True if the TOP desk answers /api/health. Retried, because one slow answer (for example during its evening
+    update) would otherwise blank every index card for the whole run."""
+    for n in range(tries):
+        try:
+            if fetch(f"{top_url}/api/health").get("ok"):
+                return True
+        except Exception:  # noqa: BLE001
+            pass
+        if n + 1 < tries:
+            time.sleep(pause)
+    return False
 
 
 def demo(today: date | None = None) -> dict:

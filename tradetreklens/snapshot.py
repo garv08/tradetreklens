@@ -114,7 +114,7 @@ def _survivors(run: dict) -> list[dict]:
                   f"OOS Sharpe on past data · DSR {w['dsr']:.2f} · {w['trades']} trades",
                   f"{w['id']} by {w.get('agent') or w['family']} passed all seven tests on data to {w.get('last_validated')}. "
                   "A hypothesis to test forward, not a pick or advice.",
-                  "up", min(1, w["dsr"]), True), "short": f"H · {w['symbol']}"[:13]} for i, w in enumerate(rows[:5])]
+                  "up", min(1, w["dsr"]), True), "short": f"Hyp {i + 1} Sharpe"} for i, w in enumerate(rows[:5])]
     for d in (run.get("demoted") or [])[: 5 - len(cards)]:
         cards.append({**card("right", f"d{len(cards)}", f"{d['symbol']} · demoted", d["family"].replace("_", " "), d.get("reason", ""),
                           "Failed its re-test on fresh data.", "down", 0.3), "short": "Demoted"})
