@@ -133,3 +133,9 @@ main { max-width: 1240px; margin: 0 auto; padding: 18px 18px 40px; }
 #tooltip b { display: block; color: var(--violet-2); margin-bottom: 2px; }
 @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .panel.wide { grid-column: auto; } .two { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+
+.paper { display: inline-block; vertical-align: middle; margin-left: 8px; padding: 3px 8px; border-radius: 999px; font: 700 11px/1.2 var(--mono);
+  letter-spacing: .3px; color: var(--warn); -webkit-text-fill-color: var(--warn); border: 1px solid rgba(255, 209, 102, .6); background: rgba(255, 209, 102, .08); }
+.paper-tag { position: absolute; left: 50%; top: 20px; transform: translateX(-50%); padding: 5px 12px; border-radius: 999px; white-space: nowrap;
+  font: 700 12px/1 var(--mono); letter-spacing: .4px; color: var(--warn); border: 1px solid rgba(255, 209, 102, .6); background: rgba(7, 5, 20, .9); }
+.note { margin: -4px 0 8px; color: var(--muted); font-size: 12px; }

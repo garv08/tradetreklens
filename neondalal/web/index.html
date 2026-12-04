@@ -12,7 +12,7 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="logo" aria-hidden="true">◈</span><div><h1>NeonDalal</h1><p>Agents propose · the gate kills luck · the Dip Hunter shows its bags · memory dreams</p></div></div>
+  <div class="brand"><span class="logo" aria-hidden="true">◈</span><div><h1>NeonDalal <span class="paper">Paper only · not a broker</span></h1><p>Agents propose · the gate kills luck · the Dip Hunter shows its bags · memory dreams</p></div></div>
   <form class="run" id="run-form">
     <label>Data <select id="f-provider"><option value="auto">auto</option><option value="top">TOP desk</option><option value="yahoo">Yahoo</option><option value="demo">demo</option></select></label>
     <label>Workers <select id="f-workers"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
@@ -27,7 +27,8 @@
       <canvas id="fx" width="1080" height="1080" aria-hidden="true"></canvas>
       <svg id="ribbons" viewBox="0 0 1080 1080" aria-hidden="true"><g id="strands"></g></svg>
       <span class="corner c-top">Market</span>
-      <span class="corner c-right">Survivors</span>
+      <span class="corner c-right">Hypotheses</span>
+      <span class="paper-tag" id="paper-tag">Paper only · not a broker · not advice</span>
       <span class="corner c-bottom">Dip Hunter</span>
       <span class="corner c-left">Swarm</span>
       <ul class="side" id="side-top" aria-label="Market"></ul>
@@ -35,7 +36,7 @@
       <ul class="side" id="side-bottom" aria-label="Dip Hunter"></ul>
       <ul class="side" id="side-left" aria-label="Swarm"></ul>
       <ol class="rings" id="rings" aria-label="Robustness gate: strategies left after each test"></ol>
-      <div class="tip" id="tip-box"><b id="tip-n">0</b><span>survivors</span><small id="tip-sub">of 0 ideas</small></div>
+      <div class="tip" id="tip-box"><b id="tip-n">0</b><span>passed all 7 tests</span><small id="tip-sub">of 0 ideas</small></div>
     </div>
   </div>
 
@@ -66,7 +67,8 @@
       <pre class="md" id="mem-head"></pre>
     </article>
     <article class="panel" aria-labelledby="h-surv">
-      <h2 id="h-surv">Survivors JSON <small><a href="/api/survivors.json" target="_blank" rel="noopener">open ↗</a></small></h2>
+      <h2 id="h-surv">Past-data hypotheses <small><a href="/api/survivors.json" target="_blank" rel="noopener">survivors.json ↗</a></small></h2>
+      <p class="note">Passed all seven tests on past data. Test them forward before trusting them; they are not picks.</p>
       <table class="tbl" id="surv"><thead><tr><th>Name</th><th>Family</th><th>OOS</th><th>DSR</th><th>Status</th></tr></thead><tbody></tbody></table>
       <h3>Closest misses</h3>
       <ul class="misses" id="misses"></ul>

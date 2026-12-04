@@ -85,16 +85,24 @@ For test 7, ideas are grouped by correlation, so tweaks of the same idea count a
 Costs are about 12 bps of Indian delivery charges plus 5 bps of slippage per side.
 
 Results on 3 Dec 2026 data:
-- **Real Nifty 50, through TOP:** 1,619 ideas, 564 of them independent; **4 survivors**.
+- **Nifty 50 history, through TOP:** 1,619 ideas, 564 of them independent; **4 passed**. They are hypotheses about
+  past data, to be tested forward, and are deliberately not named in posts or the Discord digest.
 - **Demo:** zero survivors on the noise symbols. The one survivor is on a symbol with a planted edge, which is the
   behaviour wanted.
 
 ## Dip Hunter, honestly
 
-On real Nifty 50 data over three years, the published rules closed 372 lots with **372 wins**, and the book ended
-**+99.6%**. But **9 positions were still under water** (the deepest at −54%), and ₹10.4 L was locked in open
-positions. The 100% win rate comes from never selling a loser; it is not skill. The dashboard shows both numbers
-side by side.
+The published rules never sell at a loss, so every closed lot is a win by construction, and a closed-lot win rate
+says nothing about skill. On three years of Nifty 50 history, 9 positions were still under water at the end (the
+deepest at −54%), with the book fully invested. The dashboard shows the open losses next to the closed-lot count,
+and the Discord digest reports the open losses rather than a win rate.
+
+## Framing rules
+
+- "Dalal" also means broker or tout. NeonDalal is neither: "Paper only · not a broker · not advice" is on the page
+  header, on the dashboard square itself (so it is in every screenshot), in the README and in every digest.
+- Demo data uses made-up names (`DEMO00` ...) and a "Demo index", so no screenshot or GIF shows a real stock.
+- Strategies that pass the gate are called hypotheses about past data, never picks, and no post names a stock.
 
 ## Tests
 

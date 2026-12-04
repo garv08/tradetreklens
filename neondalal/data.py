@@ -146,7 +146,8 @@ class DemoProvider(Provider):
     """Synthetic, deterministic bars: trending, ranging and crashing stretches, so every strategy family gets tested.
 
     Every fourth symbol has a planted edge (a day's move partly reverses the next day), so the demo shows what a
-    survivor looks like. The other symbols are noise, and the gate should find nothing in them."""
+    survivor looks like. The other symbols are noise, and the gate should find nothing in them. Names are synthetic
+    (DEMO00, DEMO01, ...) so a demo screenshot never shows a real stock."""
 
     name = "demo"
     PLANTED = 0.7
@@ -159,7 +160,7 @@ class DemoProvider(Provider):
         return symbol in syms and syms.index(symbol) % 4 == 0
 
     def symbols(self, universe: str = "nifty50") -> list[str]:
-        return NIFTY50[: self.n_symbols]
+        return [f"DEMO{k:02d}" for k in range(self.n_symbols)]
 
     def bars(self, symbol: str) -> list[dict]:
         rng = random.Random(f"{self.seed}:{symbol}")

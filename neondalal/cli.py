@@ -34,6 +34,15 @@ def cmd_run(a) -> int:
         time.sleep(a.interval)
 
 
+def prepare_demo(home: Path) -> bool:
+    """Make sure `home` has a run to show: a synthetic demo run (about 10 s) the first time. True if it ran."""
+    if research.paths(home)["last"].is_file():
+        return False
+    print("preparing a synthetic demo run (about 10 s, made-up DEMOxx names, no real stocks)...", flush=True)
+    research.Run(home, data.DemoProvider(), workers=2).execute()
+    return True
+
+
 def cmd_dip(a) -> int:
     home = home_dir(a.home)
     prov = data.pick(a.provider, research.paths(home)["cache"])
@@ -84,6 +93,7 @@ def main(argv=None) -> int:
     p = sub.add_parser("serve", help="dashboard on 127.0.0.1:8777")
     p.add_argument("--port", type=int, default=server.PORT)
     p.add_argument("--provider", default="auto", choices=("auto", "top", "yahoo", "demo"))
+    p.add_argument("--demo", action="store_true", help="first look: load a synthetic run into ./data-demo before serving")
     p = sub.add_parser("dip", help="Dip Hunter book and today's watch pool")
     p.add_argument("--provider", default="auto", choices=("auto", "top", "yahoo", "demo"))
     p.add_argument("--universe", default="nifty50")
@@ -96,7 +106,10 @@ def main(argv=None) -> int:
     p.add_argument("--send", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd == "serve":
-        server.serve(home_dir(a.home), a.port, a.provider)
+        home = home_dir(a.home) if a.home or not a.demo else Path.cwd() / "data-demo"
+        if a.demo:
+            prepare_demo(home)
+        server.serve(home, a.port, "demo" if a.demo else a.provider)
         return 0
     return {"run": cmd_run, "dip": cmd_dip, "memory": cmd_memory, "alert": cmd_alert}[a.cmd](a)
 

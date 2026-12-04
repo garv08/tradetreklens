@@ -269,12 +269,21 @@ SNAP = {"universe": "nifty50", "source": "top", "generated": "2026-12-04T12:00:0
 class Alerts(unittest.TestCase):
     def test_digest(self):
         t = alerts.digest(SNAP)
-        for part in ("1619 ideas", "BEL trend", "Demoted: TCS", "9 bag(s)", "100%", alerts.DISCLAIMER):
+        for part in ("1619 ideas", "trend 1", "Demoted on fresh data: 1", "9 position(s)", "losers never sold", "past data", alerts.DISCLAIMER):
             self.assertIn(part, t)
 
+    def test_digest_never_names_a_stock(self):
+        t = alerts.digest(SNAP)
+        for name in ("BEL", "TCS", "X"):
+            self.assertNotRegex(t, rf"\b{name}\b")
+        self.assertNotIn("100%", t)
+
+    def test_disclaimer_says_not_a_broker(self):
+        self.assertIn("not a broker", alerts.DISCLAIMER)
+        self.assertIn("Paper only", alerts.DISCLAIMER)
+
     def test_never_too_long(self):
-        big = dict(SNAP, survivors=[{"symbol": "X" * 300, "family": "trend", "sharpe_oos": 1.0, "dsr": 0.9}] * 5,
-                   dip=dict(SNAP["dip"], watch=[{"symbol": "Y" * 400, "dip": -0.1}] * 6))
+        big = dict(SNAP, universe="U" * 1500, survivors=[{"symbol": "X", "family": "f" * 300, "sharpe_oos": 1.0, "dsr": 0.9}] * 5)
         t = alerts.digest(big)
         self.assertLessEqual(len(t), alerts.LIMIT)
         self.assertTrue(t.endswith(alerts.DISCLAIMER))

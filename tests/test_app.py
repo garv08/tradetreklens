@@ -130,6 +130,47 @@ def _demo(self, seed):
 gen(Providers, "demo", list(range(5)), _demo)
 
 
+class DemoIsSynthetic(unittest.TestCase):
+    def test_no_real_tickers(self):
+        names = data.DemoProvider(20).symbols()
+        self.assertTrue(all(n.startswith("DEMO") for n in names))
+        self.assertFalse(set(names) & set(data.NIFTY50))
+
+    def test_demo_index_not_called_nifty(self):
+        with tempfile.TemporaryDirectory() as d:
+            research.Run(Path(d), data.DemoProvider(2, 600), workers=1).execute()
+            s = snapshot.build(Path(d))
+        self.assertTrue(all("Nifty" not in c["title"] for c in s["sides"]["top"]))
+        self.assertTrue(any(c["title"].startswith("Demo index") for c in s["sides"]["top"]))
+
+    def test_hypothesis_wording(self):
+        with tempfile.TemporaryDirectory() as d:
+            research.Run(Path(d), data.DemoProvider(4, 1200), workers=1).execute()
+            s = snapshot.build(Path(d))
+        for c in s["sides"]["right"]:
+            if c["ok"] and c["title"].startswith("Hypothesis"):
+                self.assertIn("not a pick", c["detail"])
+                self.assertIn("past data", c["sub"])
+        self.assertIn("not a broker", s["disclaimer"])
+
+    def test_prepare_demo_runs_once(self):
+        from neondalal import cli
+        with tempfile.TemporaryDirectory() as d:
+            self.assertTrue(cli.prepare_demo(Path(d)))
+            self.assertFalse(cli.prepare_demo(Path(d)))
+            self.assertEqual(json.loads((Path(d) / "last_run.json").read_text())["source"], "demo")
+
+
+class PaperOnly(unittest.TestCase):
+    def test_page_shows_paper_only(self):
+        self.assertIn("not a broker", HTML.split("<main>")[0])
+        self.assertIn('id="paper-tag"', HTML)
+
+    def test_readme_says_paper_only_early(self):
+        readme = (Path(server.__file__).resolve().parents[1] / "README.md").read_text()
+        self.assertIn("not a broker", readme[:1500])
+
+
 class Pipeline(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -170,7 +211,7 @@ class Pipeline(unittest.TestCase):
 
     def test_demotion(self):
         p = research.paths(self.home)
-        fake = {"symbol": data.NIFTY50[1], "id": "trend-dead", "family": "trend", "params": {"fast": 50, "slow": 200},
+        fake = {"symbol": data.DemoProvider(4, 1200).symbols()[1], "id": "trend-dead", "family": "trend", "params": {"fast": 50, "slow": 200},
                 "strategy": {"id": "trend-dead", "family": "trend", "params": {"fast": 50, "slow": 200}}, "first_seen": "2025-01-01"}
         p["survivors"].write_text(json.dumps({"survivors": [fake]}))
         out = research.Run(self.home, data.DemoProvider(4, 1200), workers=1).execute()

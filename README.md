@@ -1,29 +1,51 @@
 <h1 align="center">◈ NeonDalal</h1>
 
+<p align="center">
+  <a href="https://github.com/garv08/neondalal/actions/workflows/ci.yml"><img src="https://github.com/garv08/neondalal/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/python-3.10%E2%80%933.13-7c5cff" alt="Python 3.10 to 3.13">
+  <img src="https://img.shields.io/badge/dependencies-none-22d3ee" alt="No dependencies">
+  <img src="https://img.shields.io/badge/paper%20only-not%20a%20broker-ffd166" alt="Paper only, not a broker">
+  <img src="https://img.shields.io/badge/license-MIT-b026ff" alt="MIT">
+</p>
+
 <p align="center"><b>A neon research desk for NSE.</b> Six agents propose strategies, a seven-test gate kills the lucky
-ones, the Dip Hunter shows its bags, a swarm board runs it, and a memory that dreams keeps the lessons. Paper only.</p>
+ones, the Dip Hunter shows the losses it never sells, a swarm board runs it, and a memory that dreams keeps the lessons.</p>
 
-<p align="center"><img src="docs/neondalal.png" alt="NeonDalal: market on top, survivors on the right, Dip Hunter at the bottom, the swarm on the left, and the seven-test gate as a violet tornado in the middle" width="100%"></p>
+> **Paper only. Not a broker, not a tip service, not advice.** "Dalal" is a nod to Dalal Street. NeonDalal places no
+> orders and connects to no broker. Anything that passes its gate is a hypothesis about past data, to be tested
+> forward, and is never a stock pick.
 
-> Research tool, not advice. No broker, no order. A survivor is a hypothesis that beat luck on past data. It is not a promise.
+<p align="center"><img src="docs/gate.gif" alt="The seven-test gate as a violet tornado: ideas enter at the top, and at each ring the share that fails that test is flung out" width="420"></p>
+
+## See it in one step
+
+```bash
+pip install git+https://github.com/garv08/neondalal && neondalal serve --demo
+```
+
+This opens **http://127.0.0.1:8777** with a synthetic demo run already loaded (made-up `DEMOxx` names, about 10 seconds
+to prepare, no network). From a clone, the same command is `python -m neondalal serve --demo`. Press **Run research** to
+run it again on real data.
+
+<p align="center"><img src="docs/neondalal.png" alt="NeonDalal on demo data: market on top, past-data hypotheses on the right, Dip Hunter at the bottom, the swarm on the left, and the seven-test gate in the middle" width="100%"></p>
 
 ## What it does
 
 | Side | What you see | Where the idea came from |
 |---|---|---|
-| **Centre** | The robustness gate as a tornado: each ring is one test, labelled with how many ideas are left, and particles fall out at the real kill rate | [qwinsi0x](https://x.com/qwinsi0x/status/2128226615347834904) and [ai-trading-strategy-agents](https://github.com/roan-maverick/ai-trading-strategy-agents) |
-| **Top** | Market: Nifty 1-year and 20-session change, names above their 200-DMA, median volatility, dip frequency | Pulse |
-| **Right** | Survivors with their out-of-sample Sharpe and Deflated Sharpe, plus demotions | qwinsi0x |
-| **Bottom** | Dip Hunter: closed-lot win rate next to bags under water, capital locked, book return, today's watch pool | [TGweb3333](https://x.com/TGweb3333/status/2128437432928604174) |
+| **Centre** | The robustness gate as a tornado: each ring is one test, labelled with how many ideas are left, and particles fall out at that test's real kill rate | [qwinsi0x](https://x.com/qwinsi0x/status/2128226615347834904), [ai-trading-strategy-agents](https://github.com/roan-maverick/ai-trading-strategy-agents) |
+| **Top** | Market: index 1-year and 20-session change, names above their 200-DMA, median volatility, dip frequency | Pulse |
+| **Right** | Past-data hypotheses: strategies that passed all seven tests, with their out-of-sample Sharpe and Deflated Sharpe, plus demotions | qwinsi0x |
+| **Bottom** | Dip Hunter: open losing positions, their deepest loss and the capital they lock, next to the closed-lot count | [TGweb3333](https://x.com/TGweb3333/status/2128437432928604174) |
 | **Left** | Swarm: workers, verifiers, agents, the best family, the monitor | [Slonski_rt](https://x.com/Slonski_rt/status/2128223004031377907) |
-| **Panels** | The swarm board and its events, why ideas died, families, the Dip Hunter equity curve and bags, memory search and MEMORY.md, survivors JSON, closest misses | [plusxbt](https://x.com/plusxbt/status/2128481483115421836), BetaList, Discord |
+| **Panels** | The swarm board, why ideas died, families, the Dip Hunter equity curve and open positions, memory search and MEMORY.md, closest misses | [plusxbt](https://x.com/plusxbt/status/2128481483115421836), BetaList, Discord |
 
 Research notes, the frame-by-frame video analysis and the naming are in [docs/design.md](docs/design.md).
 
-### Real results (Nifty 50, data to 3 Dec 2026)
+### What it found on past data
 
-- **Gate:** 1,619 ideas (564 independent) → **4 survivors**: MAXHEALTH dip hunter, BSE momentum, BEL trend ×2. Most ideas died on in-sample Sharpe (712) or trade count (516).
-- **Dip Hunter, as published:** 372 lots closed, all of them won, book **+99.6%**. But **9 bags were under water** (the worst at −54%) and ₹10.4 L was locked. The perfect win rate comes from never selling a loser.
+- **The gate is strict.** On Nifty 50 history to 3 Dec 2026, 1,619 ideas (564 independent) went in and **4 passed all seven tests**. Most died on in-sample Sharpe (712) or too few trades (516). On pure noise, nothing passes. The four are hypotheses to test forward: past data with costs, not a forecast and not a pick list.
+- **The Dip Hunter's perfect record is an artefact.** The published rules never sell at a loss, so every *closed* lot is a win by construction. Over three years, 9 positions were still under water at the end (the worst at −54%), with the book fully invested. The dashboard puts that next to the closed-lot count, and so should anyone quoting it.
 
 ## Run it
 
@@ -31,15 +53,15 @@ Python 3.10 or newer, with no dependencies.
 
 ```bash
 git clone https://github.com/garv08/neondalal && cd neondalal
-python -m neondalal run --provider demo      # offline, about 10 s; one survivor, on a symbol with a planted edge
-python -m neondalal serve                    # http://127.0.0.1:8777, then press "Run research"
+python -m neondalal serve --demo                             # the UI with a synthetic run, in one step
+python -m neondalal serve                                    # your own data: press "Run research"
 ```
 
 | Data | How |
 |---|---|
 | `top` | Your local [TOP](https://github.com/garv08/Trade-Observability-Platform) desk on 127.0.0.1:8000, over HTTP (no DuckDB lock) |
 | `yahoo` | The public chart endpoint, `SYMBOL.NS`, adjusted |
-| `demo` | Deterministic synthetic bars for CI and offline use |
+| `demo` | Deterministic synthetic bars with made-up names, for CI and first looks |
 | `auto` | Tries top, then yahoo, then demo. The dashboard always says which one was used |
 
 ```bash
@@ -48,18 +70,25 @@ python -m neondalal run --forever --interval 3600            # re-test, demote, 
 python -m neondalal dip --provider top                       # Dip Hunter book and today's ladder plans
 python -m neondalal memory search demoted reversion          # search every run's journal
 python -m neondalal memory dream                             # rewrite MEMORY.md (never more than 200 lines)
-NEONDALAL_DISCORD_WEBHOOK=... python -m neondalal alert --send   # Discord digest; dry run without --send
+NEONDALAL_DISCORD_WEBHOOK=... python -m neondalal alert --send   # Discord digest: counts only, never a stock name
 ```
 
-`data/survivors.json` is the output any bot can read. Survivors carry `first_seen` and `last_validated`, and a
-survivor that fails its re-test moves to `demoted`, with the reason.
+`data/survivors.json` is the output another program can read. Each strategy carries `first_seen` and
+`last_validated`, and one that fails its re-test on fresh data moves to `demoted`, with the reason. The Discord
+digest reports counts and families and never names a stock, so a post cannot be read as a tip.
 
 ## The gate
 
-A survivor passes all seven tests: at least 15 trades, in-sample Sharpe ≥ 0.5, out-of-sample Sharpe ≥ 0.5 (on the last
-30% of history), drawdown ≤ 35%, positive in ≥ 60% of walk-forward slices, still positive at 2× costs, and a Deflated
-Sharpe Ratio ≥ 0.90 against every independent idea tried on that symbol. Costs are Indian delivery charges plus
-slippage, about 17 bps per side.
+A strategy passes only if it clears all seven tests:
+1. at least 15 trades;
+2. in-sample Sharpe ≥ 0.5;
+3. out-of-sample Sharpe ≥ 0.5, on the last 30% of history;
+4. drawdown ≤ 35%;
+5. positive in ≥ 60% of walk-forward slices;
+6. still positive at 2× costs;
+7. a Deflated Sharpe Ratio ≥ 0.90 against every independent idea tried on that symbol.
+
+Costs are Indian delivery charges plus slippage, about 17 bps per side.
 
 ## Light on memory
 
@@ -72,4 +101,4 @@ reads TOP over HTTP. It was built and tested on a 3 GB laptop.
 - The ideas come from the posts linked above, by @TGweb3333, @Slonski_rt, @qwinsi0x and @plusxbt.
 - The Deflated Sharpe Ratio is from Bailey and López de Prado (2014).
 
-MIT licence.
+MIT licence. Made by [@0xgarv08](https://x.com/0xgarv08).

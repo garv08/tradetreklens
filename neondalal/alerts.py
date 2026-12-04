@@ -1,5 +1,8 @@
 """A Discord digest of the latest run (most Indian trading communities live on Discord). Dry run by default.
 
+The digest never names a stock. Strategies that passed the gate are hypotheses about past data, and a list of
+tickers in a channel reads like a tip sheet, so the post carries counts and families only.
+
 The message stays under Discord's 2,000-character limit, never pings anyone (allowed_mentions is empty and
 @everyone/@here are defused), carries the disclaimer, and is only sent when NEONDALAL_DISCORD_WEBHOOK is set and
 `--send` is given. The webhook URL is a secret: keep it in the environment, never in the repo.
@@ -11,9 +14,10 @@ import json
 import os
 import re
 import urllib.request
+from collections import Counter
 
 LIMIT = 2000
-DISCLAIMER = "Paper research, not advice. No broker, no order."
+DISCLAIMER = "Paper only, not a broker, not advice. Past-data hypotheses, not picks."
 WEBHOOK = re.compile(r"^https://(?:canary\.|ptb\.)?discord(?:app)?\.com/api/webhooks/\d+/[\w-]+$")
 
 
@@ -25,19 +29,16 @@ def defuse(text: str) -> str:
 def digest(snap: dict) -> str:
     c = snap.get("center", {})
     dip = snap.get("dip", {})
-    lines = [f"**NeonDalal** · {snap.get('universe', '?')} · data: {snap.get('source', '?')} · {str(snap.get('generated', ''))[:16]}",
-             f"Gate: {c.get('tried', 0)} ideas → {c.get('survivors', 0)} survivor(s) ({c.get('effective_trials', 0)} independent)"]
-    for w in (snap.get("survivors") or [])[:5]:
-        lines.append(f"• {w['symbol']} {w['family']} OOS Sharpe {w['sharpe_oos']:.2f} · DSR {w['dsr']:.2f}")
+    lines = [f"**NeonDalal** · paper research · {snap.get('universe', '?')} · data: {snap.get('source', '?')} · {str(snap.get('generated', ''))[:16]}",
+             f"Gate: {c.get('tried', 0)} ideas ({c.get('effective_trials', 0)} independent) → {c.get('survivors', 0)} passed all seven tests on past data"]
+    fams = Counter(w.get("family", "?") for w in snap.get("survivors") or [])
+    if fams:
+        lines.append("Hypotheses by family: " + ", ".join(f"{f.replace('_', ' ')} {n}" for f, n in fams.most_common()))
     if snap.get("demoted"):
-        lines.append(f"Demoted: {', '.join(d['symbol'] + ' ' + d['family'] for d in snap['demoted'][:4])}")
+        lines.append(f"Demoted on fresh data: {len(snap['demoted'])}")
     if dip:
-        wr = dip.get("win_rate")
-        lines.append(f"Dip Hunter: {dip.get('closed', 0)} closed, win rate {'—' if wr is None else f'{wr:.0%}'}, "
-                     f"{dip.get('underwater', 0)} bag(s) under water, deepest {dip.get('worst_bag', 0):.0%}")
-        watch = dip.get("watch") or []
-        if watch:
-            lines.append("Watch pool: " + ", ".join(f"{w['symbol']} {w['dip']:.0%}" for w in watch[:6]))
+        lines.append(f"Dip Hunter rules: {dip.get('closed', 0)} closed lots, losers never sold, so {dip.get('underwater', 0)} position(s) "
+                     f"still under water (deepest {dip.get('worst_bag', 0):.0%})")
     lines.append(DISCLAIMER)
     text = defuse("\n".join(lines))
     if len(text) > LIMIT:

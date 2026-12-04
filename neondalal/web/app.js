@@ -91,7 +91,7 @@
       return `<li style="top:${(g.y - 9).toFixed(0)}px;${right ? `left:${x.toFixed(0)}px` : `right:${(S - x).toFixed(0)}px`}">${esc(r.label)}<b>${r.remaining}</b></li>`;
     }).join("");
     $("#tip-n").textContent = snap.center.survivors;
-    $("#tip-sub").textContent = `of ${snap.center.tried} ideas · ${snap.center.effective_trials} independent`;
+    $("#tip-sub").textContent = `of ${snap.center.tried} ideas · past data`;
   }
 
   function bindTip(el, c, key) {
@@ -257,7 +257,7 @@
     if (!swirl.length) seed(reduced ? 0 : 220);
     if (reduced) draw(performance.now(), 0);
     play();
-    $("#status").textContent = snap.ready ? `data: ${snap.source} · as of ${snap.as_of} · ${snap.center.tried} ideas` : "No run yet: press Run research";
+    $("#status").textContent = snap.ready ? `data: ${snap.source}${snap.source === "demo" ? " (synthetic)" : ""} · as of ${snap.as_of} · ${snap.center.tried} ideas` : "No run yet: press Run research";
   }
 
   async function poll() {

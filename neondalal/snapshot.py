@@ -13,7 +13,7 @@ from neondalal.research import load_json, paths
 
 SCHEMA = "neondalal/snapshot@1"
 SIDES = ("top", "right", "bottom", "left")
-DISCLAIMER = "Paper research, not advice. No broker, no order."
+DISCLAIMER = "Paper only · not a broker · not advice. Strategies that pass the gate are hypotheses about past data, not picks."
 
 
 def card(side: str, cid: str, title: str, value: str, sub: str = "", detail: str = "", tone: str = "neutral",
@@ -32,15 +32,16 @@ def pct(x, digits: int = 1, sign: bool = True) -> str:
 def _market(run: dict) -> list[dict]:
     idx = run.get("index") or []
     briefs = list((run.get("briefs") or {}).values())
+    name = "Demo index" if run.get("source") == "demo" else "Nifty 50"
     cards = []
     if len(idx) >= 2:
         first, last = idx[0]["close"], idx[-1]["close"]
         chg = last / first - 1
-        cards.append(card("top", "nifty", "Nifty 50 · 1y", pct(chg), f"close {last:,.0f}", f"Index bars to {idx[-1]['time']}.",
+        cards.append(card("top", "nifty", f"{name} · 1y", pct(chg), f"close {last:,.0f}", f"Index bars to {idx[-1]['time']}.",
                           "up" if chg >= 0 else "down", abs(chg) * 3 + 0.2))
         tail = [b["close"] for b in idx[-21:]]
         m20 = tail[-1] / tail[0] - 1 if len(tail) > 1 else 0.0
-        cards.append(card("top", "nifty20", "Nifty · 20 sessions", pct(m20), "momentum", "Index change over the last 20 sessions.",
+        cards.append(card("top", "nifty20", f"{name} · 20 sessions", pct(m20), "momentum", "Index change over the last 20 sessions.",
                           "up" if m20 >= 0 else "down", abs(m20) * 8 + 0.2))
     else:
         cards += [card("top", "nifty", "Nifty 50", "—", "no index bars", "The provider gave no index series.", ok=False, weight=0.1),
@@ -64,9 +65,10 @@ def _market(run: dict) -> list[dict]:
 
 def _survivors(run: dict) -> list[dict]:
     rows = run.get("survivors") or []
-    cards = [card("right", f"s{i}", f"{w['symbol']} · {w['family'].replace('_', ' ')}", f"{w['sharpe_oos']:.2f}",
-                  f"OOS Sharpe · DSR {w['dsr']:.2f} · {w['trades']} trades",
-                  f"{w['id']} by {w.get('agent') or w['family']}. Since {w.get('first_seen')}, last re-tested {w.get('last_validated')}.",
+    cards = [card("right", f"s{i}", f"Hypothesis · {w['symbol']} {w['family'].replace('_', ' ')}", f"{w['sharpe_oos']:.2f}",
+                  f"OOS Sharpe on past data · DSR {w['dsr']:.2f} · {w['trades']} trades",
+                  f"{w['id']} by {w.get('agent') or w['family']} passed all seven tests on data to {w.get('last_validated')}. "
+                  "A hypothesis to test forward, not a pick or advice.",
                   "up", min(1, w["dsr"]), True) for i, w in enumerate(rows[:5])]
     for d in (run.get("demoted") or [])[: 5 - len(cards)]:
         cards.append(card("right", f"d{len(cards)}", f"{d['symbol']} · demoted", d["family"].replace("_", " "), d.get("reason", ""),
@@ -83,8 +85,8 @@ def _dip(run: dict) -> list[dict]:
         return [card("bottom", f"dip{i}", "Dip Hunter", "—", "no run yet", ok=False, weight=0.1) for i in range(5)]
     wr = d.get("win_rate")
     return [
-        card("bottom", "winrate", "Closed-lot win rate", "—" if wr is None else pct(wr, 0, False), f"{d['wins']} won · {d['losses']} lost",
-             "Counts only closed lots. Bags still open are not in it.", "up" if (wr or 0) >= 0.5 else "down", wr or 0.1),
+        card("bottom", "winrate", "Closed lots won", "—" if wr is None else pct(wr, 0, False), "losers are never sold, so never counted",
+             f"{d['wins']} won, {d['losses']} lost. Counts only closed lots; the open bags are where the losses sit.", "neutral", wr or 0.1),
         card("bottom", "bags", "Bags under water", f"{d['underwater']}", f"of {d['bag_count']} open · deepest {pct(d['worst_bag'], 0)}",
              "The original never cuts a loss: these are held until a rebound.", "down" if d["underwater"] else "neutral",
              min(1, d["underwater"] / 10 + 0.1)),
