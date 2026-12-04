@@ -139,3 +139,17 @@ main { max-width: 1240px; margin: 0 auto; padding: 18px 18px 40px; }
 .paper-tag { position: absolute; left: 50%; top: 20px; transform: translateX(-50%); padding: 5px 12px; border-radius: 999px; white-space: nowrap;
   font: 700 12px/1 var(--mono); letter-spacing: .4px; color: var(--warn); border: 1px solid rgba(255, 209, 102, .6); background: rgba(7, 5, 20, .9); }
 .note { margin: -4px 0 8px; color: var(--muted); font-size: 12px; }
+
+/* Big-type mode (?big=1): ~2.5x text for videos and posters */
+.big .card { display: flex; flex-direction: column; justify-content: center; padding: 10px 14px; }
+.big .card .t { font-size: 30px; line-height: 1.15; }
+.big .card .v { font-size: 46px; line-height: 1.1; margin: 6px 0 0; letter-spacing: -1px; }
+.big .card .s { display: none; }
+.big .corner { font-size: 26px; letter-spacing: 1.5px; padding: 6px 10px; }
+.big .c-top { top: 12px; } .big .c-right { top: 12px; } .big .c-bottom { bottom: 12px; } .big .c-left { bottom: 12px; }
+.big .paper-tag { font-size: 20px; top: 16px; padding: 6px 14px; }
+.big .rings li { font-size: 26px; padding: 4px 10px; border-color: rgba(199, 125, 255, .55); background: rgba(7, 5, 20, .9); }
+.big .tip { left: 380px; top: 700px; width: 320px; padding: 10px; }
+.big .tip b { font-size: 80px; }
+.big .tip span { font-size: 26px; }
+.big .tip small { font-size: 19px; white-space: nowrap; }

@@ -6,6 +6,7 @@ Built only from data/last_run.json and the memory journal; nothing is fetched he
 from __future__ import annotations
 
 import math
+from datetime import date
 from pathlib import Path
 
 from tradetreklens import gate, memory
@@ -29,62 +30,104 @@ def pct(x, digits: int = 1, sign: bool = True) -> str:
     return f"{x * 100:+.{digits}f}%" if sign else f"{x * 100:.{digits}f}%"
 
 
+def _count(n) -> str:
+    if n is None:
+        return "—"
+    return f"{n / 1e6:.1f}M" if n >= 1e6 else f"{n / 1e3:.0f}K" if n >= 1e4 else f"{n / 1e3:.1f}K" if n >= 1e3 else str(n)
+
+
+def _missing(side: str, cid: str, title: str, short: str, why: str) -> dict:
+    return {**card(side, cid, title, "—", "no data yet", why, ok=False, weight=0.1), "short": short}
+
+
 def _market(run: dict) -> list[dict]:
-    idx = run.get("index") or []
-    briefs = list((run.get("briefs") or {}).values())
-    name = "Demo index" if run.get("source") == "demo" else "Nifty 50"
+    """Top side, NSE · BSE: Nifty 50, Sensex, Bank Nifty, India VIX and the universe's breadth."""
+    idx = (run.get("context") or {}).get("indices") or {}
     cards = []
-    if len(idx) >= 2:
-        first, last = idx[0]["close"], idx[-1]["close"]
-        chg = last / first - 1
-        cards.append(card("top", "nifty", f"{name} · 1y", pct(chg), f"close {last:,.0f}", f"Index bars to {idx[-1]['time']}.",
-                          "up" if chg >= 0 else "down", abs(chg) * 3 + 0.2))
-        tail = [b["close"] for b in idx[-21:]]
-        m20 = tail[-1] / tail[0] - 1 if len(tail) > 1 else 0.0
-        cards.append(card("top", "nifty20", f"{name} · 20 sessions", pct(m20), "momentum", "Index change over the last 20 sessions.",
-                          "up" if m20 >= 0 else "down", abs(m20) * 8 + 0.2))
+    for key, short in (("NIFTY50", "Nifty 50"), ("SENSEX", "Sensex"), ("BANKNIFTY", "Bank Nifty")):
+        x = idx.get(key)
+        if not x:
+            cards.append(_missing("top", key.lower(), f"{short} · 1y", short, "Start your TOP desk or allow Yahoo, then run again."))
+            continue
+        cards.append({**card("top", key.lower(), f"{x['name']} · 1y", pct(x["chg_1y"]), f"{x['exchange']} · {x['close']:,.0f} · {x['as_of']}",
+                             f"{x['exchange']} index from {x['source']}; 20 sessions {pct(x['chg_20d'])}.",
+                             "up" if x["chg_1y"] >= 0 else "down", abs(x["chg_1y"]) * 3 + 0.2), "short": short})
+    v = idx.get("INDIAVIX")
+    if v:
+        lvl = v["close"]
+        cards.append({**card("top", "vix", "India VIX", f"{lvl:.2f}", f"NSE · {v['as_of']}", "Above 20 is stressed, below 13 calm.",
+                             "down" if lvl >= 20 else "up" if lvl <= 13 else "neutral", min(1, lvl / 30)), "short": "India VIX"})
     else:
-        cards += [card("top", "nifty", "Nifty 50", "—", "no index bars", "The provider gave no index series.", ok=False, weight=0.1),
-                  card("top", "nifty20", "Nifty · 20 sessions", "—", "no index bars", ok=False, weight=0.1)]
+        cards.append(_missing("top", "vix", "India VIX", "India VIX", "No India VIX series available."))
+    briefs = list((run.get("briefs") or {}).values())
     if briefs:
         up = sum(1 for b in briefs if b.get("regime") == "uptrend")
         down = sum(1 for b in briefs if b.get("regime") == "downtrend")
-        cards.append(card("top", "breadth", "Above 200-DMA", f"{up}/{len(briefs)}", f"{down} in downtrend",
-                          "Names more than 3% above their 200-session average.", "up" if up * 2 >= len(briefs) else "down", up / len(briefs)))
-        vols = sorted(b.get("vol", 0) for b in briefs)
-        med = vols[len(vols) // 2]
-        cards.append(card("top", "vol", "Median volatility", pct(med, 0, False), "annualised, 120 sessions",
-                          "Across the universe.", "down" if med > 0.35 else "neutral", min(1, med / 0.6)))
-        dips = sum(b.get("dip_rate", 0) for b in briefs) / len(briefs)
-        cards.append(card("top", "diprate", "Dip frequency", pct(dips, 1, False), "days 8% under the 5-day high",
-                          "How often names hand the Dip Hunter a signal.", "neutral", min(1, dips * 10 + 0.1)))
+        label = "Demo names" if run.get("source") == "demo" else "Universe"
+        cards.append({**card("top", "breadth", "Above 200-DMA", f"{up}/{len(briefs)}", f"{label} · {down} in downtrend",
+                             "Names more than 3% above their 200-session average.", "up" if up * 2 >= len(briefs) else "down", up / len(briefs)),
+                      "short": ">200-DMA"})
     else:
-        cards += [card("top", c, t, "—", "no run yet", ok=False, weight=0.1) for c, t in (("breadth", "Above 200-DMA"), ("vol", "Median volatility"), ("diprate", "Dip frequency"))]
+        cards.append(_missing("top", "breadth", "Above 200-DMA", ">200-DMA", "No run yet."))
+    return cards
+
+
+def _fno_social(run: dict) -> list[dict]:
+    """Left side, F&O · Social: the next Nifty expiry and lot, FII index-futures positioning, Telegram, X, calls."""
+    ctx = run.get("context") or {}
+    fo, so = ctx.get("fo") or {}, ctx.get("social") or {}
+    cards = []
+    if fo.get("expiry"):
+        d = date.fromisoformat(fo["expiry"])
+        lot = f"lot {fo['lot']}" if fo.get("lot") else "lot —"
+        cards.append({**card("left", "expiry", "Nifty F&O expiry", d.strftime("%d %b"), f"{fo.get('expiry_kind', '')} · {lot}",
+                             f"Next Nifty expiry ({fo.get('expiry_source', '')}). Lot size from NSE.", "neutral", 0.6), "short": "Nifty F&O"})
+    else:
+        cards.append(_missing("left", "expiry", "Nifty F&O expiry", "Nifty F&O", "No expiry data."))
+    if fo.get("fii_long_pct") is not None:
+        f = fo["fii_long_pct"]
+        cards.append({**card("left", "fii", "FII index futures", f"{f:.0f}%", f"long share · NSE · {fo.get('oi_day', '')}",
+                             "FII long contracts ÷ (long + short) in index futures, from NSE participant-wise open interest.",
+                             "down" if f < 35 else "up" if f > 60 else "neutral", f / 100), "short": "FII F&O"})
+    else:
+        cards.append(_missing("left", "fii", "FII index futures", "FII F&O", "NSE participant OI not reachable."))
+    if so:
+        cards.append({**card("left", "telegram", "Telegram", _count(so["tg_posts"]), f"posts · {so['tg_channels']} channels",
+                             "Telegram posts archived by social-alpha. Counts only.", "neutral", min(1, so["tg_posts"] / 2e5 + 0.15)), "short": "Telegram"})
+        cards.append({**card("left", "x", "X (Twitter)", _count(so["x_posts"]), f"posts · {so['x_accounts']} handles",
+                             "X posts archived by social-alpha. Counts only.", "neutral", min(1, so["x_posts"] / 2e5 + 0.15)), "short": "X posts"})
+        cards.append({**card("left", "calls", "Social calls", _count(so["scored"]), f"scored vs Nifty · of {_count(so['calls'])}",
+                             "Stock calls found in those posts and scored on later closes against the Nifty 50.", "neutral",
+                             min(1, so["scored"] / 2e4 + 0.15)), "short": "Calls"})
+    else:
+        for cid, t, sh in (("telegram", "Telegram", "Telegram"), ("x", "X (Twitter)", "X posts"), ("calls", "Social calls", "Calls")):
+            cards.append(_missing("left", cid, t, sh, "Point TRADETREKLENS_SOCIAL_DIR at social-alpha's output folder."))
     return cards
 
 
 def _survivors(run: dict) -> list[dict]:
     rows = run.get("survivors") or []
-    cards = [card("right", f"s{i}", f"Hypothesis · {w['symbol']} {w['family'].replace('_', ' ')}", f"{w['sharpe_oos']:.2f}",
+    cards = [{**card("right", f"s{i}", f"Hypothesis · {w['symbol']} {w['family'].replace('_', ' ')}", f"{w['sharpe_oos']:.2f}",
                   f"OOS Sharpe on past data · DSR {w['dsr']:.2f} · {w['trades']} trades",
                   f"{w['id']} by {w.get('agent') or w['family']} passed all seven tests on data to {w.get('last_validated')}. "
                   "A hypothesis to test forward, not a pick or advice.",
-                  "up", min(1, w["dsr"]), True) for i, w in enumerate(rows[:5])]
+                  "up", min(1, w["dsr"]), True), "short": f"H · {w['symbol']}"[:13]} for i, w in enumerate(rows[:5])]
     for d in (run.get("demoted") or [])[: 5 - len(cards)]:
-        cards.append(card("right", f"d{len(cards)}", f"{d['symbol']} · demoted", d["family"].replace("_", " "), d.get("reason", ""),
-                          "Failed its re-test on fresh data.", "down", 0.3))
+        cards.append({**card("right", f"d{len(cards)}", f"{d['symbol']} · demoted", d["family"].replace("_", " "), d.get("reason", ""),
+                          "Failed its re-test on fresh data.", "down", 0.3), "short": "Demoted"})
     while len(cards) < 5:
-        cards.append(card("right", f"s{len(cards)}", "Survivor slot", "—", "nothing passed all seven tests",
-                          "An empty slot is an answer: on this data no idea beat luck.", ok=False, weight=0.08))
+        cards.append({**card("right", f"s{len(cards)}", "Survivor slot", "—", "nothing passed all seven tests",
+                          "An empty slot is an answer: on this data no idea beat luck.", ok=False, weight=0.08), "short": "Empty slot"})
     return cards
 
 
 def _dip(run: dict) -> list[dict]:
     d = run.get("dip")
     if not d:
-        return [card("bottom", f"dip{i}", "Dip Hunter", "—", "no run yet", ok=False, weight=0.1) for i in range(5)]
+        return [{**card("bottom", f"dip{i}", "Dip Hunter", "—", "no run yet", ok=False, weight=0.1), "short": "Dip Hunter"} for i in range(5)]
     wr = d.get("win_rate")
-    return [
+    short = {"winrate": "Lots won", "bags": "Bags", "locked": "Locked", "book": "Book", "watch": "Watch pool"}
+    return [{**c, "short": short[c["id"]]} for c in [
         card("bottom", "winrate", "Closed lots won", "—" if wr is None else pct(wr, 0, False), "losers are never sold, so never counted",
              f"{d['wins']} won, {d['losses']} lost. Counts only closed lots; the open bags are where the losses sit.", "neutral", wr or 0.1),
         card("bottom", "bags", "Bags under water", f"{d['underwater']}", f"of {d['bag_count']} open · deepest {pct(d['worst_bag'], 0)}",
@@ -96,28 +139,7 @@ def _dip(run: dict) -> list[dict]:
              "Paper book, India delivery costs, 25% name cap.", "up" if d["return"] >= 0 else "down", min(1, abs(d["return"]) * 3 + 0.15)),
         card("bottom", "watch", "Watch pool today", f"{len(d['watch'])}", ", ".join(w["symbol"] for w in d["watch"][:3]) or "no name 8% under its 5-day high",
              "Names whose close is 8% or more under the 5-day high; each gets a ladder plan.", "neutral", min(1, len(d["watch"]) / 8 + 0.1)),
-    ]
-
-
-def _swarm(run: dict) -> list[dict]:
-    b = run.get("board") or {}
-    members = b.get("members") or []
-    workers = [m for m in members if m["role"] == "worker"]
-    verifiers = [m for m in members if m["role"] == "verifier"]
-    agents = run.get("agents") or []
-    best = max(agents, key=lambda a: a["passed"], default=None)
-    return [
-        card("left", "workers", "Workers", f"{len(workers)}", f"{sum(m['jobs'] for m in workers)} jobs · 0 tokens",
-             "Each worker owns its symbols and writes its own shard.", "neutral", min(1, len(workers) / 6 + 0.2)),
-        card("left", "verifiers", "Verifiers", f"{len(verifiers)}", f"{b.get('verified', 0)} re-runs · {b.get('mismatches', 0)} mismatch",
-             "One verifier per 2 to 4 workers re-runs a sample of every job.", "down" if b.get("mismatches") else "up", 0.5),
-        card("left", "agents", "Research agents", f"{len(agents)}", f"{sum(a['ideas'] for a in agents)} ideas proposed",
-             "Momentum, reversion, breakout, trend, squeeze and dip hunter, plus the evolver.", "neutral", 0.6),
-        card("left", "bestagent", "Best family", (best or {}).get("family", "—").replace("_", " "), f"{(best or {}).get('passed', 0)} survivor(s) · {(best or {}).get('name', '')}",
-             "The family with the most ideas through the gate.", "up" if best and best["passed"] else "neutral", 0.4 if best else 0.1, bool(best)),
-        card("left", "monitor", "Monitor", "quiet" if not any(e["who"] == "monitor" for e in b.get("events", [])) else "spoke",
-             f"{len(b.get('events', []))} board events", "Speaks only if every worker goes silent.", "neutral", 0.3),
-    ]
+    ]]
 
 
 def build(home: Path) -> dict:
@@ -135,7 +157,8 @@ def build(home: Path) -> dict:
     return {
         "schema": SCHEMA, "generated": run.get("generated"), "as_of": run.get("as_of"), "source": run.get("source", "none"),
         "universe": run.get("universe", "nifty50"), "ready": bool(run),
-        "sides": {"top": _market(run), "right": _survivors(run), "bottom": _dip(run), "left": _swarm(run)},
+        "sides": {"top": _market(run), "right": _survivors(run), "bottom": _dip(run), "left": _fno_social(run)},
+        "context_errors": (run.get("context") or {}).get("errors") or {},
         "center": {"funnel": funnel, "tried": run.get("tried", 0), "survivors": len(run.get("survivors") or []),
                    "effective_trials": run.get("effective_trials", 0), "first_failures": run.get("first_failures", {}),
                    "families": run.get("families", {})},

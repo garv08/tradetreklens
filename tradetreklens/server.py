@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
-from tradetreklens import data, memory, research, snapshot
+from tradetreklens import context, data, memory, research, snapshot
 
 WEB = Path(__file__).resolve().parent / "web"
 HOST = "127.0.0.1"
@@ -56,7 +56,7 @@ class State:
             if self.thread and self.thread.is_alive():
                 return self.status()
             prov = data.pick(provider, research.paths(self.home)["cache"])
-            self.run = research.Run(self.home, prov, workers=workers, limit=limit)
+            self.run = research.Run(self.home, prov, workers=workers, limit=limit, context_fn=context.gather)
             self.thread = threading.Thread(target=self._go, daemon=True)
             self.thread.start()
         return self.status()

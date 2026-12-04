@@ -81,10 +81,12 @@ class Run:
     """A run that the server can start in the background and poll."""
 
     def __init__(self, home: Path, provider: dt.Provider, universe: str = "nifty50", workers: int = 2, limit: int | None = None,
-                 seed: int = 11, cfg: gate.GateConfig | None = None, dip_cfg: diphunter.Config | None = None, per_agent: int = 4):
+                 seed: int = 11, cfg: gate.GateConfig | None = None, dip_cfg: diphunter.Config | None = None, per_agent: int = 4,
+                 context_fn=None):
         self.p = paths(home)
         self.provider, self.universe, self.limit, self.seed = provider, universe, limit, seed
         self.cfg, self.dip_cfg, self.per_agent = cfg or gate.GateConfig(), dip_cfg or diphunter.Config(), per_agent
+        self.context_fn = context_fn
         self.board = swarm.Board(workers)
         self.agents = ag.default_agents()
         self.status = {"running": False, "stage": "idle", "done": 0, "total": 0, "error": None}
@@ -131,6 +133,12 @@ class Run:
             except Exception:  # noqa: BLE001 - the market card says so
                 index = None
             out = self.assemble(results, alive, demoted, dip, index)
+            if self.context_fn is not None:
+                self.status["stage"] = "market context"
+                try:
+                    out["context"] = self.context_fn()
+                except Exception as exc:  # noqa: BLE001 - the cards say "no data"
+                    out["context"] = {"errors": {"context": str(exc)[:200]}}
             self.status["stage"] = "memory"
             self.remember(out)
             self.p["home"].mkdir(parents=True, exist_ok=True)

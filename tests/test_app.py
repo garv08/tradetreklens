@@ -136,12 +136,15 @@ class DemoIsSynthetic(unittest.TestCase):
         self.assertTrue(all(n.startswith("DEMO") for n in names))
         self.assertFalse(set(names) & set(data.NIFTY50))
 
-    def test_demo_index_not_called_nifty(self):
+    def test_index_cards_never_use_synthetic_bars(self):
         with tempfile.TemporaryDirectory() as d:
             research.Run(Path(d), data.DemoProvider(2, 600), workers=1).execute()
             s = snapshot.build(Path(d))
-        self.assertTrue(all("Nifty" not in c["title"] for c in s["sides"]["top"]))
-        self.assertTrue(any(c["title"].startswith("Demo index") for c in s["sides"]["top"]))
+        top = {c["id"]: c for c in s["sides"]["top"]}
+        for cid in ("nifty50", "sensex", "banknifty", "vix"):
+            self.assertFalse(top[cid]["ok"], cid)
+            self.assertEqual(top[cid]["value"], "—")
+        self.assertIn("Demo names", top["breadth"]["sub"])
 
     def test_hypothesis_wording(self):
         with tempfile.TemporaryDirectory() as d:
@@ -165,6 +168,19 @@ class PaperOnly(unittest.TestCase):
     def test_page_shows_paper_only(self):
         self.assertIn("not a broker", HTML.split("<main>")[0])
         self.assertIn('id="paper-tag"', HTML)
+
+    def test_readme_images_exist(self):
+        root = Path(server.__file__).resolve().parents[1]
+        readme = (root / "README.md").read_text()
+        paths = re.findall(r'src="(docs/[^"]+)"', readme)
+        self.assertGreaterEqual(len(paths), 2)
+        for rel in paths:
+            self.assertTrue((root / rel).is_file(), rel)
+
+    def test_big_mode_styles(self):
+        css = (WEB / "neon.css").read_text()
+        self.assertIn(".big .card .v", css)
+        self.assertIn("BIG", JS)
 
     def test_readme_says_paper_only_early(self):
         readme = (Path(server.__file__).resolve().parents[1] / "README.md").read_text()

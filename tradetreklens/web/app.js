@@ -21,7 +21,20 @@
   const inflow = [], swirl = [], dropouts = [];
 
   /* ------------------------------------------------ geometry */
+  // Big-type mode (?big=1): about 2.5x text, short titles and larger cards, for videos and posters.
+  const BIG = new URLSearchParams(location.search).has("big");
+  if (BIG) document.body.classList.add("big");
+  const RING_SHORT = { tried: "Tried", trades: "Trades", sharpe_is: "IS Sharpe", sharpe_oos: "OOS Sharpe", drawdown: "Drawdown",
+    walk_forward: "Walk-fwd", cost_stress: "2× costs", deflated_sharpe: "DSR" };
+  const FAMILY_SHORT = { momentum: "MOM", "mean reversion": "REV", breakout: "BRK", trend: "TRND", volatility: "VOL", "dip hunter": "DIP" };
+
   function geom(side, i) {
+    if (BIG) {
+      if (side === "top") return { x: 20 + 210 * i, y: 66, w: 200, h: 140, ax: 20 + 210 * i + 100, ay: 206 };
+      if (side === "bottom") return { x: 20 + 210 * i, y: 874, w: 200, h: 140, ax: 20 + 210 * i + 100, ay: 874 };
+      if (side === "left") return { x: 20, y: 218 + 130 * i, w: 228, h: 120, ax: 248, ay: 218 + 130 * i + 60 };
+      return { x: 832, y: 218 + 130 * i, w: 228, h: 120, ax: 832, ay: 218 + 130 * i + 60 };
+    }
     if (side === "top") return { x: 196 + 138 * i, y: 56, w: 130, h: 118, ax: 196 + 138 * i + 65, ay: 174 };
     if (side === "bottom") return { x: 196 + 138 * i, y: 906, w: 130, h: 118, ax: 196 + 138 * i + 65, ay: 906 };
     if (side === "left") return { x: 16, y: 192 + 140 * i, w: 170, h: 128, ax: 186, ay: 192 + 140 * i + 64 };
@@ -53,7 +66,8 @@
         li.className = `card ${side}${c.ok ? "" : " missing"}`;
         li.tabIndex = 0;
         Object.assign(li.style, { left: g.x + "px", top: g.y + "px", width: g.w + "px", height: g.h + "px" });
-        li.innerHTML = `<div class="t">${esc(c.title)}</div><div class="v ${c.tone === "neutral" ? "" : c.tone}">${esc(c.value)}</div><div class="s">${esc(c.sub)}</div>`;
+        const value = BIG ? (FAMILY_SHORT[c.value] || c.value) : c.value;
+        li.innerHTML = `<div class="t">${esc(BIG ? c.short || c.title : c.title)}</div><div class="v ${c.tone === "neutral" ? "" : c.tone}">${esc(value)}</div><div class="s">${esc(c.sub)}</div>`;
         ul.appendChild(li);
         const key = `${side}:${i}`;
         cards[key] = li;
@@ -87,6 +101,10 @@
       const u = (i + 0.5) / f.length;
       const g = ring(u, 0);
       const right = i % 2 === 0;
+      if (BIG) {
+        const cx = g.x + (right ? 1 : -1) * Math.max(78, g.rx * 0.5);
+        return `<li style="top:${(g.y - 18).toFixed(0)}px;left:${cx.toFixed(0)}px;transform:translateX(-50%)">${esc(RING_SHORT[r.test] || r.label)}<b>${r.remaining}</b></li>`;
+      }
       const x = right ? g.x + g.rx + 8 : g.x - g.rx - 8;
       return `<li style="top:${(g.y - 9).toFixed(0)}px;${right ? `left:${x.toFixed(0)}px` : `right:${(S - x).toFixed(0)}px`}">${esc(r.label)}<b>${r.remaining}</b></li>`;
     }).join("");

@@ -9,7 +9,7 @@ import sys
 import time
 from pathlib import Path
 
-from tradetreklens import alerts, data, diphunter, memory, research, server, snapshot
+from tradetreklens import alerts, context, data, diphunter, memory, research, server, snapshot
 
 
 def home_dir(arg: str | None) -> Path:
@@ -21,7 +21,7 @@ def cmd_run(a) -> int:
     while True:
         prov = data.pick(a.provider, research.paths(home)["cache"])
         print(f"provider: {prov.name}", flush=True)
-        out = research.Run(home, prov, a.universe, a.workers, a.limit).execute()
+        out = research.Run(home, prov, a.universe, a.workers, a.limit, context_fn=context.gather).execute()
         f = " → ".join(f"{x['remaining']}" for x in out["funnel"])
         print(f"{out['tried']} ideas ({out['effective_trials']} independent): {f}", flush=True)
         for w in out["survivors"][:10]:
@@ -39,7 +39,7 @@ def prepare_demo(home: Path) -> bool:
     if research.paths(home)["last"].is_file():
         return False
     print("preparing a synthetic demo run (about 10 s, made-up DEMOxx names, no real stocks)...", flush=True)
-    research.Run(home, data.DemoProvider(), workers=2).execute()
+    research.Run(home, data.DemoProvider(), workers=2, context_fn=context.gather).execute()
     return True
 
 

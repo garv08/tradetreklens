@@ -27,18 +27,18 @@ This opens **http://127.0.0.1:8777** with a synthetic demo run already loaded (m
 to prepare, no network). From a clone, the same command is `python -m tradetreklens serve --demo`. Press **Run research** to
 run it again on real data.
 
-<p align="center"><img src="docs/tradetreklens.png" alt="TradeTrekLens on demo data: market on top, past-data hypotheses on the right, Dip Hunter at the bottom, the swarm on the left, and the seven-test gate in the middle" width="100%"></p>
+<p align="center"><img src="docs/tradetreklens.png" alt="TradeTrekLens in big-type mode: NSE and BSE indices on top, F&amp;O and social (Telegram, X) on the left, past-data hypotheses on the right, the Dip Hunter at the bottom, and the seven-test gate in the middle" width="100%"></p>
 
 ## What it does
 
 | Side | What you see | Where the idea came from |
 |---|---|---|
 | **Centre** | The robustness gate as a tornado: each ring is one test, labelled with how many ideas are left, and particles fall out at that test's real kill rate | [qwinsi0x](https://x.com/qwinsi0x/status/2128226615347834904), [ai-trading-strategy-agents](https://github.com/roan-maverick/ai-trading-strategy-agents) |
-| **Top** | Market: index 1-year and 20-session change, names above their 200-DMA, median volatility, dip frequency | Pulse |
+| **Top · NSE · BSE** | Nifty 50, Sensex and Bank Nifty over one year, India VIX, and names above their 200-DMA | Pulse, your TOP desk |
 | **Right** | Past-data hypotheses: strategies that passed all seven tests, with their out-of-sample Sharpe and Deflated Sharpe, plus demotions | qwinsi0x |
 | **Bottom** | Dip Hunter: open losing positions, their deepest loss and the capital they lock, next to the closed-lot count | [TGweb3333](https://x.com/TGweb3333/status/2128437432928604174) |
-| **Left** | Swarm: workers, verifiers, agents, the best family, the monitor | [Slonski_rt](https://x.com/Slonski_rt/status/2128223004031377907) |
-| **Panels** | The swarm board, why ideas died, families, the Dip Hunter equity curve and open positions, memory search and MEMORY.md, closest misses | [plusxbt](https://x.com/plusxbt/status/2128481483115421836), BetaList, Discord |
+| **Left · F&O · Social** | Next Nifty expiry and lot size, FII index-futures long share, Telegram and X posts archived, social calls scored against the Nifty | NSE archives, [social-alpha](https://github.com/garv08/social-alpha) |
+| **Panels** | The swarm board (coordinator, workers, verifiers, monitor), why ideas died, families, the Dip Hunter equity curve and open positions, memory search and MEMORY.md, closest misses | [Slonski_rt](https://x.com/Slonski_rt/status/2128223004031377907), [plusxbt](https://x.com/plusxbt/status/2128481483115421836), BetaList, Discord |
 
 Research notes, the frame-by-frame video analysis and the naming are in [docs/design.md](docs/design.md).
 
@@ -72,6 +72,13 @@ python -m tradetreklens memory search demoted reversion          # search every 
 python -m tradetreklens memory dream                             # rewrite MEMORY.md (never more than 200 lines)
 TRADETREKLENS_DISCORD_WEBHOOK=... python -m tradetreklens alert --send   # Discord digest: counts only, never a stock name
 ```
+
+Add `?big=1` to the address (http://127.0.0.1:8777/?big=1) for big-type mode: about 2.5× text and short titles, made
+for videos and posters.
+
+The market context is aggregates only, never a stock: indices from your TOP desk (or Yahoo), F&O from NSE's public
+archive files, and Telegram/X counts from social-alpha's `output/` folder (set `TRADETREKLENS_SOCIAL_DIR` to point
+elsewhere). A source that is not reachable leaves its card saying "no data".
 
 `data/survivors.json` is the output another program can read. Each strategy carries `first_seen` and
 `last_validated`, and one that fails its re-test on fresh data moves to `demoted`, with the reason. The Discord
