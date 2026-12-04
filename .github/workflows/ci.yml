@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install (no dependencies)
+        run: python -m pip install -e .
+      - name: Tests
+        run: python -m unittest discover -s tests -t .
+      - name: Demo run end to end
+        run: |
+          python -m neondalal --home /tmp/nd run --provider demo
+          python -m neondalal --home /tmp/nd alert
+          python -m neondalal --home /tmp/nd memory search survived
+      - name: Dashboard script parses
+        run: node --check neondalal/web/app.js

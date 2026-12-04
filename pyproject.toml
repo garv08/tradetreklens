@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neondalal"
+version = "0.1.0"
+description = "A neon research desk for NSE: six agents propose strategies, a seven-test gate kills luck, the Dip Hunter shows its bags, a swarm board runs it and a memory that dreams keeps the lessons. Paper only."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "garv08" }]
+keywords = ["nse", "nifty", "india", "backtesting", "deflated-sharpe", "walk-forward", "agents", "dashboard", "paper-trading"]
+dependencies = []
+
+[project.scripts]
+neondalal = "neondalal.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/garv08/neondalal"
+
+[tool.setuptools.packages.find]
+include = ["neondalal*"]
+
+[tool.setuptools.package-data]
+neondalal = ["web/*"]
