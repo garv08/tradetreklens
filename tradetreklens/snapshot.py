@@ -84,23 +84,26 @@ def _fno_social(run: dict) -> list[dict]:
                              f"Next Nifty expiry ({fo.get('expiry_source', '')}). Lot size from NSE.", "neutral", 0.6), "short": "Nifty F&O"})
     else:
         cards.append(_missing("left", "expiry", "Nifty F&O expiry", "Nifty F&O", "No expiry data."))
-    if fo.get("fii_long_pct") is not None:
-        f = fo["fii_long_pct"]
-        cards.append({**card("left", "fii", "FII index futures", f"{f:.0f}%", f"long share · NSE · {fo.get('oi_day', '')}",
-                             "FII long contracts ÷ (long + short) in index futures, from NSE participant-wise open interest.",
-                             "down" if f < 35 else "up" if f > 60 else "neutral", f / 100), "short": "FII F&O"})
+    fii, dii = fo.get("fii_long_pct"), fo.get("dii_long_pct")
+    if fii is not None and dii is not None:
+        for cid, who, f in (("fii", "FII", fii), ("dii", "DII", dii)):
+            cards.append({**card("left", cid, f"{who} index futures", f"{f:.0f}%", f"long share · NSE · {fo.get('oi_day', '')}",
+                                 f"{who} long contracts ÷ (long + short) in index futures, from NSE participant-wise open interest. "
+                                 f"FII {fii:.0f}% and DII {dii:.0f}% are from the same file and day.",
+                                 "down" if f < 35 else "up" if f > 60 else "neutral", f / 100), "short": f"{who} F&O"})
     else:
-        cards.append(_missing("left", "fii", "FII index futures", "FII F&O", "NSE participant OI not reachable."))
+        for cid, who in (("fii", "FII"), ("dii", "DII")):
+            cards.append(_missing("left", cid, f"{who} index futures", f"{who} F&O", "FII and DII are shown together or not at all."))
     if so:
+        calls = f"{_count(so['scored'])} calls from Telegram and X scored against the Nifty 50 on later closes."
         cards.append({**card("left", "telegram", "Telegram", _count(so["tg_posts"]), f"posts · {so['tg_channels']} channels",
-                             "Telegram posts archived by social-alpha. Counts only.", "neutral", min(1, so["tg_posts"] / 2e5 + 0.15)), "short": "Telegram"})
+                             f"Telegram posts archived by social-alpha. Counts only. {calls}", "neutral", min(1, so["tg_posts"] / 2e5 + 0.15)),
+                      "short": "Telegram"})
         cards.append({**card("left", "x", "X (Twitter)", _count(so["x_posts"]), f"posts · {so['x_accounts']} handles",
-                             "X posts archived by social-alpha. Counts only.", "neutral", min(1, so["x_posts"] / 2e5 + 0.15)), "short": "X posts"})
-        cards.append({**card("left", "calls", "Social calls", _count(so["scored"]), f"scored vs Nifty · of {_count(so['calls'])}",
-                             "Stock calls found in those posts and scored on later closes against the Nifty 50.", "neutral",
-                             min(1, so["scored"] / 2e4 + 0.15)), "short": "Calls"})
+                             f"X posts archived by social-alpha. Counts only. {calls}", "neutral", min(1, so["x_posts"] / 2e5 + 0.15)),
+                      "short": "X posts"})
     else:
-        for cid, t, sh in (("telegram", "Telegram", "Telegram"), ("x", "X (Twitter)", "X posts"), ("calls", "Social calls", "Calls")):
+        for cid, t, sh in (("telegram", "Telegram", "Telegram"), ("x", "X (Twitter)", "X posts")):
             cards.append(_missing("left", cid, t, sh, "Point TRADETREKLENS_SOCIAL_DIR at social-alpha's output folder."))
     return cards
 
@@ -115,10 +118,59 @@ def _survivors(run: dict) -> list[dict]:
     for d in (run.get("demoted") or [])[: 5 - len(cards)]:
         cards.append({**card("right", f"d{len(cards)}", f"{d['symbol']} · demoted", d["family"].replace("_", " "), d.get("reason", ""),
                           "Failed its re-test on fresh data.", "down", 0.3), "short": "Demoted"})
-    while len(cards) < 5:
-        cards.append({**card("right", f"s{len(cards)}", "Survivor slot", "—", "nothing passed all seven tests",
-                          "An empty slot is an answer: on this data no idea beat luck.", ok=False, weight=0.08), "short": "Empty slot"})
+    for extra in _analysis(run)[: 5 - len(cards)]:
+        cards.append(extra)
     return cards
+
+
+def _analysis(run: dict) -> list[dict]:
+    """Market-level analysis for the right side when fewer than five hypotheses passed: trend, EMA, volume,
+    fundamentals and geopolitics/news, all about the Nifty 50, never a stock. In priority order."""
+    ctx = run.get("context") or {}
+    nifty = (ctx.get("indices") or {}).get("NIFTY50") or {}
+    tech = nifty.get("tech") or {}
+    val, nw = ctx.get("valuation") or {}, ctx.get("news") or {}
+    src = nifty.get("source", "")
+    out = []
+    if tech:
+        tone = {"Up": "up", "Down": "down"}.get(tech["trend"], "neutral")
+        out.append({**card("right", "a_trend", "Nifty trend", tech["trend"], f"close above {tech['above']}/{tech['of']} EMAs · {src}",
+                           "Nifty 50 close against its 20-, 50- and 200-session exponential averages.", tone,
+                           0.3 + 0.2 * tech["above"]), "short": "Nifty trend"})
+        gap = tech["ema_gap"]
+        out.append({**card("right", "a_ema", "EMA 20 vs 50", pct(gap), "EMA20 above EMA50" if gap >= 0 else "EMA20 below EMA50",
+                           f"Nifty EMA20 {tech['ema20']:,.0f}, EMA50 {tech['ema50']:,.0f}"
+                           + (f", EMA200 {tech['ema200']:,.0f}." if tech.get("ema200") else "."),
+                           "up" if gap >= 0 else "down", min(1, abs(gap) * 20 + 0.2)), "short": "EMA 20/50"})
+        if tech.get("vol_surge") is not None:
+            v = tech["vol_surge"]
+            out.append({**card("right", "a_vol", "Nifty volume", f"{v:.2f}×", "5-day vs 60-day average",
+                               "Index volume, recent week against the last three months. Above 1.3× is heavy, below 0.8× quiet.",
+                               "up" if v >= 1.3 else "down" if v <= 0.8 else "neutral", min(1, v / 2)), "short": "Volume"})
+        else:
+            out.append({**_missing("right", "a_vol", "Nifty volume", "Volume", "No index volume in this source."), "short": "Volume"})
+    else:
+        out += [_missing("right", "a_trend", "Nifty trend", "Nifty trend", "No Nifty series; start TOP or allow Yahoo."),
+                _missing("right", "a_ema", "EMA 20 vs 50", "EMA 20/50", "No Nifty series."),
+                _missing("right", "a_vol", "Nifty volume", "Volume", "No Nifty series.")]
+    if val.get("pe"):
+        pe = val["pe"]
+        dy = f"{val['dy']:.2f}%" if val.get("dy") is not None else "—"
+        pb = f"{val['pb']:.2f}" if val.get("pb") is not None else "—"
+        out.append({**card("right", "a_pe", "Nifty P/E", f"{pe:.1f}", f"P/B {pb} · yield {dy} · NSE",
+                           f"Nifty 50 valuation from NSE's index file of {val.get('day', '')}. Above 24 is rich, below 18 cheap by its own history.",
+                           "down" if pe >= 24 else "up" if pe <= 18 else "neutral", min(1, pe / 30)), "short": "Nifty P/E"})
+    else:
+        out.append(_missing("right", "a_pe", "Nifty P/E", "Nifty P/E", "NSE index file not reachable."))
+    if nw.get("headlines"):
+        top = " · ".join(nw.get("top") or []) or "no risk words"
+        out.append({**card("right", "a_geo", "Geo & news", f"{nw['flagged']}", f"of {nw['headlines']} headlines · {top}",
+                           f"Indian market headlines in the last {nw.get('hours', 48)} h (Google News) that mention geopolitical or macro "
+                           "risk words such as war, tariff, sanctions, crude or the rupee. Counts only, no headlines shown.",
+                           "down" if nw["flagged"] >= 10 else "neutral", min(1, nw["flagged"] / 20 + 0.15)), "short": "Geo & news"})
+    else:
+        out.append(_missing("right", "a_geo", "Geo & news", "Geo & news", "News feed not reachable."))
+    return out
 
 
 def _dip(run: dict) -> list[dict]:
@@ -170,6 +222,23 @@ def build(home: Path) -> dict:
     }
 
 
+# Check and balance: each card on the left of a pair must appear with the card on the right, on the same side,
+# and both must be live or both "no data". One half of a comparison on its own would mislead.
+PAIRS = (("nifty50", "sensex", "NSE vs BSE"), ("fii", "dii", "FII vs DII"), ("telegram", "x", "Telegram vs X"),
+         ("winrate", "bags", "closed wins vs open losses"))
+
+
+def balance(snap: dict) -> list[str]:
+    cards = {c["id"]: c for side in (snap.get("sides") or {}).values() for c in side}
+    errs = []
+    for a, b, label in PAIRS:
+        if (a in cards) != (b in cards):
+            errs.append(f"unbalanced {label}: {a if a in cards else b} without {b if a in cards else a}")
+        elif a in cards and (cards[a]["side"] != cards[b]["side"] or cards[a]["ok"] != cards[b]["ok"]):
+            errs.append(f"unbalanced {label}: different side or one has data and the other not")
+    return errs
+
+
 def validate(snap) -> list[str]:
     errs: list[str] = []
     if not isinstance(snap, dict):
@@ -194,4 +263,4 @@ def validate(snap) -> list[str]:
         errs.append("funnel must narrow through all seven tests")
     if snap["memory"].get("lines", 0) > memory.MAX_LINES:
         errs.append("MEMORY.md over 200 lines")
-    return errs
+    return errs + balance(snap)

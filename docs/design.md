@@ -122,3 +122,10 @@ The tests generate one `unittest` method per case, covering:
 - snapshot validation;
 - server routes and path-traversal refusal;
 - the DOM ids the page relies on.
+
+## Checks and balances on the square
+
+`snapshot.balance()` runs inside `validate()`. Each pair in `snapshot.PAIRS` must have both cards, on the same side, with
+the same live/down status: Nifty 50 and Sensex, FII and DII, Telegram and X, closed wins and open losses. NSE participant
+OI is parsed only when both the FII and DII rows exist. The right side never shows an empty slot. After the hypotheses
+it shows Trend, EMA gap, Volume, P/E (NSE `ind_close_all`) and Geo & news (Google News RSS, keyword counts only).

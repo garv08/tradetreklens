@@ -27,7 +27,7 @@ This opens **http://127.0.0.1:8777** with a synthetic demo run already loaded (m
 to prepare, no network). From a clone, the same command is `python -m tradetreklens serve --demo`. Press **Run research** to
 run it again on real data.
 
-<p align="center"><img src="docs/tradetreklens.png" alt="TradeTrekLens in big-type mode: NSE and BSE indices on top, F&amp;O and social (Telegram, X) on the left, past-data hypotheses on the right, the Dip Hunter at the bottom, and the seven-test gate in the middle" width="100%"></p>
+<p align="center"><img src="docs/tradetreklens.png" alt="TradeTrekLens in big-type mode: NSE and BSE indices on top, F&amp;O with FII and DII and social (Telegram, X) on the left, past-data hypotheses and Nifty analysis on the right, the Dip Hunter at the bottom, and the seven-test gate in the middle" width="100%"></p>
 
 ## What it does
 
@@ -35,10 +35,12 @@ run it again on real data.
 |---|---|---|
 | **Centre** | The robustness gate as a tornado: each ring is one test, labelled with how many ideas are left, and particles fall out at that test's real kill rate | [qwinsi0x](https://x.com/qwinsi0x/status/2128226615347834904), [ai-trading-strategy-agents](https://github.com/roan-maverick/ai-trading-strategy-agents) |
 | **Top · NSE · BSE** | Nifty 50, Sensex and Bank Nifty over one year, India VIX, and names above their 200-DMA | Pulse, your TOP desk |
-| **Right** | Past-data hypotheses: strategies that passed all seven tests, with their out-of-sample Sharpe and Deflated Sharpe, plus demotions | qwinsi0x |
+| **Right · Hyp · Analysis** | Past-data hypotheses that passed all seven tests (out-of-sample Sharpe, Deflated Sharpe, demotions); spare slots are filled with Nifty analysis, never left empty: trend (EMA 20/50/200), EMA gap, volume surge, P/E · P/B · dividend yield from NSE, and a geopolitics and news count | qwinsi0x, NSE, Google News |
 | **Bottom** | Dip Hunter: open losing positions, their deepest loss and the capital they lock, next to the closed-lot count | [TGweb3333](https://x.com/TGweb3333/status/2128437432928604174) |
-| **Left · F&O · Social** | Next Nifty expiry and lot size, FII index-futures long share, Telegram and X posts archived, social calls scored against the Nifty | NSE archives, [social-alpha](https://github.com/garv08/social-alpha) |
+| **Left · F&O · Social** | Next Nifty expiry and lot size, FII **and** DII index-futures long share, Telegram and X posts archived (with social calls scored against the Nifty) | NSE archives, [social-alpha](https://github.com/garv08/social-alpha) |
 | **Panels** | The swarm board (coordinator, workers, verifiers, monitor), why ideas died, families, the Dip Hunter equity curve and open positions, memory search and MEMORY.md, closest misses | [Slonski_rt](https://x.com/Slonski_rt/status/2128223004031377907), [plusxbt](https://x.com/plusxbt/status/2128481483115421836), BetaList, Discord |
+
+**Checks and balances.** Paired cards always appear together, on the same side, and both live or both down: NSE with BSE, FII with DII, Telegram with X, and closed wins with open losses. If one half is missing, the snapshot fails validation. News is shown as counts only; headlines are never shown.
 
 Research notes, the frame-by-frame video analysis and the naming are in [docs/design.md](docs/design.md).
 
