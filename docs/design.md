@@ -129,3 +129,11 @@ The tests generate one `unittest` method per case, covering:
 the same live/down status: Nifty 50 and Sensex, FII and DII, Telegram and X, closed wins and open losses. NSE participant
 OI is parsed only when both the FII and DII rows exist. The right side never shows an empty slot. After the hypotheses
 it shows Trend, EMA gap, Volume, P/E (NSE `ind_close_all`) and Geo & news (Google News RSS, keyword counts only).
+
+## Demo numbers and labels
+
+`serve --demo` uses `context.demo()`: synthetic market cards that are labelled `demo`, need no network, and are
+internally consistent (Nifty 50, Sensex and Bank Nifty move the same way). `--live-context` swaps in `context.gather()`
+for real NSE/BSE, F&O and social numbers while the research run stays synthetic (`DEMOxx` names). The index cards show
+one-year changes, so their short titles end in "1y" ("Nifty 1y", "Sensex 1y", "Bank Nifty 1y"). In big mode a title
+that would not fit shrinks until it does, so the "1y" is never cut off.

@@ -24,7 +24,8 @@ pip install git+https://github.com/garv08/tradetreklens && tradetreklens serve -
 ```
 
 This opens **http://127.0.0.1:8777** with a synthetic demo run already loaded (made-up `DEMOxx` names, about 10 seconds
-to prepare, no network). From a clone, the same command is `python -m tradetreklens serve --demo`. Press **Run research** to
+to prepare, no network; the market cards are synthetic too, labelled `demo`). Add `--live-context` to put today's real
+NSE/BSE, F&O and social numbers around the synthetic run. From a clone, the same command is `python -m tradetreklens serve --demo`. Press **Run research** to
 run it again on real data.
 
 <p align="center"><img src="docs/tradetreklens.png" alt="TradeTrekLens in big-type mode: NSE and BSE indices on top, F&amp;O with FII and DII and social (Telegram, X) on the left, past-data hypotheses and Nifty analysis on the right, the Dip Hunter at the bottom, and the seven-test gate in the middle" width="100%"></p>
@@ -34,7 +35,7 @@ run it again on real data.
 | Side | What you see | Where the idea came from |
 |---|---|---|
 | **Centre** | The robustness gate as a tornado: each ring is one test, labelled with how many ideas are left, and particles fall out at that test's real kill rate | [qwinsi0x](https://x.com/qwinsi0x/status/2128226615347834904), [ai-trading-strategy-agents](https://github.com/roan-maverick/ai-trading-strategy-agents) |
-| **Top · NSE · BSE** | Nifty 50, Sensex and Bank Nifty over one year, India VIX, and names above their 200-DMA | Pulse, your TOP desk |
+| **Top · NSE · BSE** | Nifty 50, Sensex and Bank Nifty change over one year (the cards say "1y", so nobody reads it as a one-day move), India VIX, and names above their 200-DMA | Pulse, your TOP desk |
 | **Right · Hyp · Analysis** | Past-data hypotheses that passed all seven tests (out-of-sample Sharpe, Deflated Sharpe, demotions); spare slots are filled with Nifty analysis, never left empty: trend (EMA 20/50/200), EMA gap, volume surge, P/E · P/B · dividend yield from NSE, and a geopolitics and news count | qwinsi0x, NSE, Google News |
 | **Bottom** | Dip Hunter: open losing positions, their deepest loss and the capital they lock, next to the closed-lot count | [TGweb3333](https://x.com/TGweb3333/status/2128437432928604174) |
 | **Left · F&O · Social** | Next Nifty expiry and lot size, FII **and** DII index-futures long share, Telegram and X posts archived (with social calls scored against the Nifty) | NSE archives, [social-alpha](https://github.com/garv08/social-alpha) |
@@ -56,6 +57,7 @@ Python 3.10 or newer, with no dependencies.
 ```bash
 git clone https://github.com/garv08/tradetreklens && cd tradetreklens
 python -m tradetreklens serve --demo                             # the UI with a synthetic run, in one step
+python -m tradetreklens serve --demo --live-context              # same, with live NSE/BSE, F&O and social cards
 python -m tradetreklens serve                                    # your own data: press "Run research"
 ```
 

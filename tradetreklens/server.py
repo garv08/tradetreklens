@@ -29,8 +29,8 @@ def web_file(url_path: str, web: Path = WEB) -> Path | None:
 
 
 class State:
-    def __init__(self, home: Path, provider: str = "auto"):
-        self.home, self.provider = Path(home), provider
+    def __init__(self, home: Path, provider: str = "auto", live_context: bool = False):
+        self.home, self.provider, self.live_context = Path(home), provider, live_context
         self.run: research.Run | None = None
         self.thread: threading.Thread | None = None
         self.lock = threading.Lock()
@@ -56,7 +56,7 @@ class State:
             if self.thread and self.thread.is_alive():
                 return self.status()
             prov = data.pick(provider, research.paths(self.home)["cache"])
-            self.run = research.Run(self.home, prov, workers=workers, limit=limit, context_fn=context.gather)
+            self.run = research.Run(self.home, prov, workers=workers, limit=limit, context_fn=context.demo if getattr(prov, "name", "") == "demo" and not self.live_context else context.gather)
             self.thread = threading.Thread(target=self._go, daemon=True)
             self.thread.start()
         return self.status()
@@ -138,7 +138,7 @@ def make_handler(state: State, web: Path = WEB):
     return Handler
 
 
-def serve(home: Path, port: int = PORT, provider: str = "auto") -> None:
-    httpd = ThreadingHTTPServer((HOST, port), make_handler(State(home, provider)))
+def serve(home: Path, port: int = PORT, provider: str = "auto", live_context: bool = False) -> None:
+    httpd = ThreadingHTTPServer((HOST, port), make_handler(State(home, provider, live_context)))
     print(f"TradeTrekLens http://{HOST}:{port}  (this machine only, paper research)", flush=True)
     httpd.serve_forever()

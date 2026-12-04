@@ -44,7 +44,7 @@ def _market(run: dict) -> list[dict]:
     """Top side, NSE · BSE: Nifty 50, Sensex, Bank Nifty, India VIX and the universe's breadth."""
     idx = (run.get("context") or {}).get("indices") or {}
     cards = []
-    for key, short in (("NIFTY50", "Nifty 50"), ("SENSEX", "Sensex"), ("BANKNIFTY", "Bank Nifty")):
+    for key, short in (("NIFTY50", "Nifty 1y"), ("SENSEX", "Sensex 1y"), ("BANKNIFTY", "Bank Nifty 1y")):
         x = idx.get(key)
         if not x:
             cards.append(_missing("top", key.lower(), f"{short} · 1y", short, "Start your TOP desk or allow Yahoo, then run again."))

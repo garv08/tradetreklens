@@ -347,3 +347,68 @@ def _half_live(self, cid):
 
 gen(Balance, "drop_one_half", [x for a, b, _ in snapshot.PAIRS for x in (a, b)], _drop)
 gen(Balance, "one_half_live", [x for a, b, _ in snapshot.PAIRS for x in (a, b)], _half_live)
+
+
+class DemoContext(unittest.TestCase):
+    """The demo and every screenshot use synthetic, coherent market numbers, never live ones."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ctx = cx.demo(date(2026, 12, 4))
+        cls.tmp = tempfile.TemporaryDirectory()
+        home = Path(cls.tmp.name)
+        with mock.patch.object(cx, "_get", side_effect=AssertionError("demo must not touch the network")):
+            from tradetreklens import cli
+            cli.prepare_demo(home)
+        cls.snap = snapshot.build(home)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_labelled_demo(self):
+        self.assertTrue(self.ctx["demo"])
+        self.assertTrue(all(x["source"] == "demo" for x in self.ctx["indices"].values()))
+
+    def test_indices_move_together(self):
+        y = [self.ctx["indices"][k]["chg_1y"] for k in ("NIFTY50", "SENSEX", "BANKNIFTY")]
+        self.assertTrue(all(v > 0 for v in y) or all(v < 0 for v in y), y)
+        self.assertLess(max(y) - min(y), 0.03, y)
+        m = [self.ctx["indices"][k]["chg_20d"] for k in ("NIFTY50", "SENSEX", "BANKNIFTY")]
+        self.assertLess(max(m) - min(m), 0.02, m)
+
+    def test_fii_dii_sum_sane(self):
+        fo = self.ctx["fo"]
+        self.assertTrue(0 < fo["fii_long_pct"] < 100 and 0 < fo["dii_long_pct"] < 100)
+
+    def test_expiry_is_a_tuesday_on_or_after_today(self):
+        e = date.fromisoformat(self.ctx["fo"]["expiry"])
+        self.assertEqual(e.weekday(), 1)
+        self.assertTrue(0 <= (e - date(2026, 12, 4)).days < 7)
+
+    def test_demo_run_uses_demo_context(self):
+        self.assertEqual(snapshot.validate(self.snap), [])
+        top = {c["id"]: c for c in self.snap["sides"]["top"]}
+        self.assertEqual([top[k]["value"] for k in ("nifty50", "sensex", "banknifty")], ["+6.4%", "+5.8%", "+7.1%"])
+
+    def test_no_missing_cards_in_demo(self):
+        for side, cards in self.snap["sides"].items():
+            for c in cards:
+                self.assertNotEqual(c["value"], "—", (side, c["id"]))
+
+    def test_index_titles_say_1y(self):
+        top = {c["id"]: c for c in self.snap["sides"]["top"]}
+        for k in ("nifty50", "sensex", "banknifty"):
+            self.assertTrue(top[k]["short"].endswith("1y"), top[k]["short"])
+            self.assertLessEqual(len(top[k]["short"]), 13)
+
+    def test_live_context_flag(self):
+        from tradetreklens import cli
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(cx, "gather", return_value={"offline": True}) as g:
+            with mock.patch.object(research.Run, "execute", lambda self: self.context_fn()):
+                cli.prepare_demo(Path(d), live_context=True)
+            g.assert_called_once()
+
+    def test_server_demo_provider_uses_demo_context(self):
+        src = (Path(cx.__file__).parent / "server.py").read_text()
+        self.assertIn("context.demo if", src)

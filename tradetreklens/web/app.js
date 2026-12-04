@@ -53,6 +53,17 @@
   }
   function layout() { square.style.transform = `scale(${frame.clientWidth / S})`; }
 
+  // Shrink a big-mode title until it fits inside its card, so "Bank Nifty 1y" never loses its "1y".
+  function fitTitle(li) {
+    const t = li.querySelector(".t");
+    const cs = getComputedStyle(li);
+    const room = li.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    t.style.width = "max-content";
+    let px = parseFloat(getComputedStyle(t).fontSize);
+    while (t.scrollWidth > room && px > 16) t.style.fontSize = (px -= 1) + "px";
+    t.style.width = "";
+  }
+
   /* ------------------------------------------------ build */
   function build() {
     strandsEl.innerHTML = "";
@@ -69,6 +80,7 @@
         const value = BIG ? (FAMILY_SHORT[c.value] || c.value) : c.value;
         li.innerHTML = `<div class="t">${esc(BIG ? c.short || c.title : c.title)}</div><div class="v ${c.tone === "neutral" ? "" : c.tone}">${esc(value)}</div><div class="s">${esc(c.sub)}</div>`;
         ul.appendChild(li);
+        if (BIG) fitTitle(li);
         const key = `${side}:${i}`;
         cards[key] = li;
         const n = Math.max(2, Math.round(2 + c.weight * 7));

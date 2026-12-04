@@ -330,6 +330,33 @@ def top_alive(top_url: str, fetch: Callable[[str], dict]) -> bool:
         return False
 
 
+def demo(today: date | None = None) -> dict:
+    """Synthetic market context for the demo and for screenshots: no network, labelled "demo", and internally
+    consistent (Nifty 50, Sensex and Bank Nifty move the same way by similar amounts), so a post never shows a real
+    or odd-looking market number."""
+    t = (today or date.today()).isoformat()
+    exp = today or date.today()
+    exp = exp + timedelta(days=(1 - exp.weekday()) % 7)
+
+    def ix(name, exch, close, y, m):
+        return {"close": close, "as_of": t, "chg_1y": y, "chg_20d": m, "name": name, "exchange": exch, "source": "demo"}
+
+    nifty = ix("Nifty 50", "NSE", 24800.0, 0.064, 0.021)
+    nifty["tech"] = {"trend": "Up", "above": 3, "of": 3, "ema20": 24610.0, "ema50": 24180.0, "ema200": 23420.0,
+                     "ema_gap": 0.0178, "vol_surge": 1.12}
+    return {"demo": True,
+            "indices": {"NIFTY50": nifty, "SENSEX": ix("Sensex", "BSE", 81500.0, 0.058, 0.019),
+                        "BANKNIFTY": ix("Bank Nifty", "NSE", 55200.0, 0.071, 0.024),
+                        "INDIAVIX": ix("India VIX", "NSE", 13.9, -0.08, -0.03)},
+            "fo": {"expiry": exp.isoformat(), "expiry_kind": "weekly", "lot": 75, "expiry_source": "demo",
+                   "fii_long_pct": 38.0, "dii_long_pct": 57.0, "oi_day": t},
+            "social": {"x_posts": 42000, "x_accounts": 40, "tg_posts": 36000, "tg_channels": 4, "calls": 3100,
+                       "scored": 2900, "as_of": t},
+            "valuation": {"pe": 21.5, "pb": 3.4, "dy": 1.3, "volume": 0.0, "day": t},
+            "news": {"flagged": 5, "top": ["crude", "rbi", "tariff"], "hours": 48, "headlines": 64},
+            "errors": {}, "gathered": t}
+
+
 def gather(top_url: str | None = None, social_dir: Path | None = None, fetch: Callable[[str], dict] = _json,
            text: Callable[[str], str] = _text, today: date | None = None, now: datetime | None = None) -> dict:
     if offline():
