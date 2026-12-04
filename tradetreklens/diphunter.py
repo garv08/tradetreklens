@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from neondalal import indicators as ind
+from tradetreklens import indicators as ind
 
 COST = 0.0017  # per side: India delivery charges plus slippage, ~17 bps
 

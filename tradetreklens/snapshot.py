@@ -8,10 +8,10 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from neondalal import gate, memory
-from neondalal.research import load_json, paths
+from tradetreklens import gate, memory
+from tradetreklens.research import load_json, paths
 
-SCHEMA = "neondalal/snapshot@1"
+SCHEMA = "tradetreklens/snapshot@1"
 SIDES = ("top", "right", "bottom", "left")
 DISCLAIMER = "Paper only · not a broker · not advice. Strategies that pass the gate are hypotheses about past data, not picks."
 

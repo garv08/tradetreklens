@@ -12,7 +12,7 @@ import urllib.request
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
-from neondalal import data, gate, research, server, snapshot
+from tradetreklens import data, gate, research, server, snapshot
 from tests.support import gen
 
 WEB = Path(server.__file__).resolve().parent / "web"
@@ -154,7 +154,7 @@ class DemoIsSynthetic(unittest.TestCase):
         self.assertIn("not a broker", s["disclaimer"])
 
     def test_prepare_demo_runs_once(self):
-        from neondalal import cli
+        from tradetreklens import cli
         with tempfile.TemporaryDirectory() as d:
             self.assertTrue(cli.prepare_demo(Path(d)))
             self.assertFalse(cli.prepare_demo(Path(d)))
@@ -204,7 +204,7 @@ class Pipeline(unittest.TestCase):
 
     def test_survivors_json_readable(self):
         s = json.loads(research.paths(self.home)["survivors"].read_text())
-        self.assertEqual(s["schema"], "neondalal/survivors@1")
+        self.assertEqual(s["schema"], "tradetreklens/survivors@1")
         for w in s["survivors"]:
             self.assertIn(w["family"], gate_families())
             self.assertIn("params", w)
@@ -226,7 +226,7 @@ class Pipeline(unittest.TestCase):
 
 
 def gate_families():
-    from neondalal.agents import FAMILIES
+    from tradetreklens.agents import FAMILIES
     return FAMILIES
 
 
@@ -312,7 +312,7 @@ class Server(unittest.TestCase):
     def test_page(self):
         code, body = self.call("/")
         self.assertEqual(code, 200)
-        self.assertIn(b"NeonDalal", body)
+        self.assertIn(b"TradeTrekLens", body)
 
     def test_snapshot_before_run(self):
         with tempfile.TemporaryDirectory() as d:

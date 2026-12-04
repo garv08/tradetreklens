@@ -1,7 +1,7 @@
-<h1 align="center">◈ NeonDalal</h1>
+<h1 align="center">◈ TradeTrekLens</h1>
 
 <p align="center">
-  <a href="https://github.com/garv08/neondalal/actions/workflows/ci.yml"><img src="https://github.com/garv08/neondalal/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/garv08/tradetreklens/actions/workflows/ci.yml"><img src="https://github.com/garv08/tradetreklens/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/python-3.10%E2%80%933.13-7c5cff" alt="Python 3.10 to 3.13">
   <img src="https://img.shields.io/badge/dependencies-none-22d3ee" alt="No dependencies">
   <img src="https://img.shields.io/badge/paper%20only-not%20a%20broker-ffd166" alt="Paper only, not a broker">
@@ -11,8 +11,8 @@
 <p align="center"><b>A neon research desk for NSE.</b> Six agents propose strategies, a seven-test gate kills the lucky
 ones, the Dip Hunter shows the losses it never sells, a swarm board runs it, and a memory that dreams keeps the lessons.</p>
 
-> **Paper only. Not a broker, not a tip service, not advice.** "Dalal" is a nod to Dalal Street. NeonDalal places no
-> orders and connects to no broker. Anything that passes its gate is a hypothesis about past data, to be tested
+> **Paper only. Not a broker, not a tip service, not advice.** TradeTrekLens places no orders and connects to no
+> broker. Anything that passes its gate is a hypothesis about past data, to be tested
 > forward, and is never a stock pick.
 
 <p align="center"><img src="docs/gate.gif" alt="The seven-test gate as a violet tornado: ideas enter at the top, and at each ring the share that fails that test is flung out" width="420"></p>
@@ -20,14 +20,14 @@ ones, the Dip Hunter shows the losses it never sells, a swarm board runs it, and
 ## See it in one step
 
 ```bash
-pip install git+https://github.com/garv08/neondalal && neondalal serve --demo
+pip install git+https://github.com/garv08/tradetreklens && tradetreklens serve --demo
 ```
 
 This opens **http://127.0.0.1:8777** with a synthetic demo run already loaded (made-up `DEMOxx` names, about 10 seconds
-to prepare, no network). From a clone, the same command is `python -m neondalal serve --demo`. Press **Run research** to
+to prepare, no network). From a clone, the same command is `python -m tradetreklens serve --demo`. Press **Run research** to
 run it again on real data.
 
-<p align="center"><img src="docs/neondalal.png" alt="NeonDalal on demo data: market on top, past-data hypotheses on the right, Dip Hunter at the bottom, the swarm on the left, and the seven-test gate in the middle" width="100%"></p>
+<p align="center"><img src="docs/tradetreklens.png" alt="TradeTrekLens on demo data: market on top, past-data hypotheses on the right, Dip Hunter at the bottom, the swarm on the left, and the seven-test gate in the middle" width="100%"></p>
 
 ## What it does
 
@@ -52,9 +52,9 @@ Research notes, the frame-by-frame video analysis and the naming are in [docs/de
 Python 3.10 or newer, with no dependencies.
 
 ```bash
-git clone https://github.com/garv08/neondalal && cd neondalal
-python -m neondalal serve --demo                             # the UI with a synthetic run, in one step
-python -m neondalal serve                                    # your own data: press "Run research"
+git clone https://github.com/garv08/tradetreklens && cd tradetreklens
+python -m tradetreklens serve --demo                             # the UI with a synthetic run, in one step
+python -m tradetreklens serve                                    # your own data: press "Run research"
 ```
 
 | Data | How |
@@ -65,12 +65,12 @@ python -m neondalal serve                                    # your own data: pr
 | `auto` | Tries top, then yahoo, then demo. The dashboard always says which one was used |
 
 ```bash
-python -m neondalal run --provider top --workers 2           # Nifty 50: about 4 min, about 220 MB peak RAM
-python -m neondalal run --forever --interval 3600            # re-test, demote, research, repeat
-python -m neondalal dip --provider top                       # Dip Hunter book and today's ladder plans
-python -m neondalal memory search demoted reversion          # search every run's journal
-python -m neondalal memory dream                             # rewrite MEMORY.md (never more than 200 lines)
-NEONDALAL_DISCORD_WEBHOOK=... python -m neondalal alert --send   # Discord digest: counts only, never a stock name
+python -m tradetreklens run --provider top --workers 2           # Nifty 50: about 4 min, about 220 MB peak RAM
+python -m tradetreklens run --forever --interval 3600            # re-test, demote, research, repeat
+python -m tradetreklens dip --provider top                       # Dip Hunter book and today's ladder plans
+python -m tradetreklens memory search demoted reversion          # search every run's journal
+python -m tradetreklens memory dream                             # rewrite MEMORY.md (never more than 200 lines)
+TRADETREKLENS_DISCORD_WEBHOOK=... python -m tradetreklens alert --send   # Discord digest: counts only, never a stock name
 ```
 
 `data/survivors.json` is the output another program can read. Each strategy carries `first_seen` and
@@ -101,4 +101,4 @@ reads TOP over HTTP. It was built and tested on a 3 GB laptop.
 - The ideas come from the posts linked above, by @TGweb3333, @Slonski_rt, @qwinsi0x and @plusxbt.
 - The Deflated Sharpe Ratio is from Bailey and López de Prado (2014).
 
-MIT licence. Made by [@0xgarv08](https://x.com/0xgarv08).
+MIT licence. Made by [@0xgarv08](https://x.com/0xgarv08). Formerly NeonDalal; the old repository URL redirects here.

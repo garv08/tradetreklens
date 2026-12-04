@@ -26,8 +26,8 @@ jobs:
         run: python -m unittest discover -s tests -t .
       - name: Demo run end to end
         run: |
-          python -m neondalal --home /tmp/nd run --provider demo
-          python -m neondalal --home /tmp/nd alert
-          python -m neondalal --home /tmp/nd memory search survived
+          python -m tradetreklens --home /tmp/nd run --provider demo
+          python -m tradetreklens --home /tmp/nd alert
+          python -m tradetreklens --home /tmp/nd memory search survived
       - name: Dashboard script parses
-        run: node --check neondalal/web/app.js
+        run: node --check tradetreklens/web/app.js

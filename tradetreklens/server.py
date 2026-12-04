@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
-from neondalal import data, memory, research, snapshot
+from tradetreklens import data, memory, research, snapshot
 
 WEB = Path(__file__).resolve().parent / "web"
 HOST = "127.0.0.1"
@@ -140,5 +140,5 @@ def make_handler(state: State, web: Path = WEB):
 
 def serve(home: Path, port: int = PORT, provider: str = "auto") -> None:
     httpd = ThreadingHTTPServer((HOST, port), make_handler(State(home, provider)))
-    print(f"NeonDalal http://{HOST}:{port}  (this machine only, paper research)", flush=True)
+    print(f"TradeTrekLens http://{HOST}:{port}  (this machine only, paper research)", flush=True)
     httpd.serve_forever()

@@ -12,7 +12,7 @@ import json
 import random
 from dataclasses import dataclass, field
 
-from neondalal import indicators as ind
+from tradetreklens import indicators as ind
 
 FAMILIES = ("momentum", "mean_reversion", "breakout", "trend", "volatility", "dip_hunter")
 

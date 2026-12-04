@@ -8,8 +8,8 @@ import statistics
 import unittest
 from statistics import NormalDist
 
-from neondalal import indicators as ind
-from neondalal import metrics as mt
+from tradetreklens import indicators as ind
+from tradetreklens import metrics as mt
 from tests.support import gen
 
 

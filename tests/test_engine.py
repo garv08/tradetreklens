@@ -5,9 +5,9 @@ from __future__ import annotations
 import random
 import unittest
 
-from neondalal import agents as ag
-from neondalal import backtest as bt
-from neondalal import gate
+from tradetreklens import agents as ag
+from tradetreklens import backtest as bt
+from tradetreklens import gate
 from tests.support import gen, path_bars, walk
 
 

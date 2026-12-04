@@ -77,7 +77,7 @@ class TopProvider(Provider):
     name = "top"
 
     def __init__(self, base: str | None = None, fetch: Callable[[str], dict] = _get_json):
-        self.base = (base or os.environ.get("NEONDALAL_TOP_URL") or "http://127.0.0.1:8000").rstrip("/")
+        self.base = (base or os.environ.get("TRADETREKLENS_TOP_URL") or "http://127.0.0.1:8000").rstrip("/")
         self.fetch = fetch
 
     def symbols(self, universe: str = "nifty50") -> list[str]:

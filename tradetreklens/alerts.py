@@ -4,7 +4,7 @@ The digest never names a stock. Strategies that passed the gate are hypotheses a
 tickers in a channel reads like a tip sheet, so the post carries counts and families only.
 
 The message stays under Discord's 2,000-character limit, never pings anyone (allowed_mentions is empty and
-@everyone/@here are defused), carries the disclaimer, and is only sent when NEONDALAL_DISCORD_WEBHOOK is set and
+@everyone/@here are defused), carries the disclaimer, and is only sent when TRADETREKLENS_DISCORD_WEBHOOK is set and
 `--send` is given. The webhook URL is a secret: keep it in the environment, never in the repo.
 """
 
@@ -29,7 +29,7 @@ def defuse(text: str) -> str:
 def digest(snap: dict) -> str:
     c = snap.get("center", {})
     dip = snap.get("dip", {})
-    lines = [f"**NeonDalal** · paper research · {snap.get('universe', '?')} · data: {snap.get('source', '?')} · {str(snap.get('generated', ''))[:16]}",
+    lines = [f"**TradeTrekLens** · paper research · {snap.get('universe', '?')} · data: {snap.get('source', '?')} · {str(snap.get('generated', ''))[:16]}",
              f"Gate: {c.get('tried', 0)} ideas ({c.get('effective_trials', 0)} independent) → {c.get('survivors', 0)} passed all seven tests on past data"]
     fams = Counter(w.get("family", "?") for w in snap.get("survivors") or [])
     if fams:
@@ -47,14 +47,14 @@ def digest(snap: dict) -> str:
 
 
 def payload(text: str) -> dict:
-    return {"content": text[:LIMIT], "allowed_mentions": {"parse": []}, "username": "NeonDalal"}
+    return {"content": text[:LIMIT], "allowed_mentions": {"parse": []}, "username": "TradeTrekLens"}
 
 
 def send(text: str, url: str | None = None, opener=urllib.request.urlopen) -> int:
-    url = url or os.environ.get("NEONDALAL_DISCORD_WEBHOOK", "")
+    url = url or os.environ.get("TRADETREKLENS_DISCORD_WEBHOOK", "")
     if not WEBHOOK.match(url):
-        raise ValueError("set NEONDALAL_DISCORD_WEBHOOK to a Discord webhook URL")
+        raise ValueError("set TRADETREKLENS_DISCORD_WEBHOOK to a Discord webhook URL")
     req = urllib.request.Request(url, data=json.dumps(payload(text)).encode(), method="POST",
-                                 headers={"Content-Type": "application/json", "User-Agent": "NeonDalal"})
+                                 headers={"Content-Type": "application/json", "User-Agent": "TradeTrekLens"})
     with opener(req, timeout=20) as r:
         return int(getattr(r, "status", 204))

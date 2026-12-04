@@ -1,4 +1,4 @@
-"""neondalal: run | serve | dip | memory | alert"""
+"""tradetreklens: run | serve | dip | memory | alert"""
 
 from __future__ import annotations
 
@@ -9,11 +9,11 @@ import sys
 import time
 from pathlib import Path
 
-from neondalal import alerts, data, diphunter, memory, research, server, snapshot
+from tradetreklens import alerts, data, diphunter, memory, research, server, snapshot
 
 
 def home_dir(arg: str | None) -> Path:
-    return Path(arg or os.environ.get("NEONDALAL_HOME") or Path.cwd() / "data")
+    return Path(arg or os.environ.get("TRADETREKLENS_HOME") or Path.cwd() / "data")
 
 
 def cmd_run(a) -> int:
@@ -80,8 +80,8 @@ def cmd_alert(a) -> int:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="neondalal", description="Neon research desk for NSE: agents, a 7-test gate, Dip Hunter, swarm board and memory. Paper only.")
-    ap.add_argument("--home", help="data folder (default ./data or NEONDALAL_HOME)")
+    ap = argparse.ArgumentParser(prog="tradetreklens", description="Neon research desk for NSE: agents, a 7-test gate, Dip Hunter, swarm board and memory. Paper only.")
+    ap.add_argument("--home", help="data folder (default ./data or TRADETREKLENS_HOME)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("run", help="one research run (or --forever)")
     p.add_argument("--provider", default="auto", choices=("auto", "top", "yahoo", "demo"))

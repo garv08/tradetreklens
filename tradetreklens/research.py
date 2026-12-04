@@ -14,11 +14,11 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
-from neondalal import agents as ag
-from neondalal import data as dt
-from neondalal import diphunter, gate, memory, swarm
+from tradetreklens import agents as ag
+from tradetreklens import data as dt
+from tradetreklens import diphunter, gate, memory, swarm
 
-SCHEMA = "neondalal/run@1"
+SCHEMA = "tradetreklens/run@1"
 DIP_BARS = 750  # three years of daily bars per name for the Dip Hunter book keeps memory small
 
 
@@ -135,7 +135,7 @@ class Run:
             self.remember(out)
             self.p["home"].mkdir(parents=True, exist_ok=True)
             self.p["last"].write_text(json.dumps(out, separators=(",", ":")))
-            self.p["survivors"].write_text(json.dumps({"schema": "neondalal/survivors@1", "generated": out["generated"],
+            self.p["survivors"].write_text(json.dumps({"schema": "tradetreklens/survivors@1", "generated": out["generated"],
                                                         "survivors": out["survivors"], "demoted": out["demoted"]}, indent=1))
             self.status.update(stage="done")
             return out

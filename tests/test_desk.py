@@ -10,7 +10,7 @@ import time
 import unittest
 from pathlib import Path
 
-from neondalal import alerts, diphunter as dh, memory, swarm
+from tradetreklens import alerts, diphunter as dh, memory, swarm
 from tests.support import gen, path_bars, walk
 
 
@@ -251,7 +251,7 @@ def _dream_cap(self, n):
     lines = m.dream()
     m.close()
     self.assertLessEqual(len(lines), memory.MAX_LINES)
-    self.assertTrue(lines[0].startswith("# NeonDalal memory"))
+    self.assertTrue(lines[0].startswith("# TradeTrekLens memory"))
 
 
 gen(Memory, "dream_cap", [1, 10, 60, 150, 400], _dream_cap)

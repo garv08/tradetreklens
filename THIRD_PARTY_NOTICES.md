@@ -2,8 +2,8 @@
 
 ## roan-maverick/ai-trading-strategy-agents
 
-`neondalal/gate.py` (the seven-test robustness gate and its score) and the research-family layout in
-`neondalal/agents.py` are adapted from https://github.com/roan-maverick/ai-trading-strategy-agents
+`tradetreklens/gate.py` (the seven-test robustness gate and its score) and the research-family layout in
+`tradetreklens/agents.py` are adapted from https://github.com/roan-maverick/ai-trading-strategy-agents
 (`src/atsa/backtest/gate.py`), and reimplemented in plain Python for Indian delivery costs.
 
 ```

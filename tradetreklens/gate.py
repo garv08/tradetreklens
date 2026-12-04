@@ -15,8 +15,8 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 
-from neondalal import backtest, metrics
-from neondalal.agents import signals
+from tradetreklens import backtest, metrics
+from tradetreklens.agents import signals
 
 TESTS = ("trades", "sharpe_is", "sharpe_oos", "drawdown", "walk_forward", "cost_stress", "deflated_sharpe")
 LABELS = {"trades": "Enough trades", "sharpe_is": "In-sample Sharpe", "sharpe_oos": "Out-of-sample Sharpe", "drawdown": "Drawdown cap",

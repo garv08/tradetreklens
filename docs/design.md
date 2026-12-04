@@ -1,15 +1,18 @@
-# NeonDalal design
+# TradeTrekLens design
 
 ## Name
 
-**NeonDalal**: *neon* for the violet-and-blue look, and *Dalal* for Dalal Street, home of the BSE and the usual name
-for Indian markets. A GitHub search found no repository called `neondalal`. Other names considered:
+**TradeTrekLens** (renamed from NeonDalal on 4 Dec 2026). *Trade* for the subject, *trek* for the journey every idea
+makes through seven tests, and *lens* for looking at the result plainly, open losses included. A GitHub search found no
+repository with that name. The old `github.com/garv08/neondalal` address redirects here.
+
+Names considered earlier:
 
 | Name | Why not |
 |---|---|
+| NeonDalal | the first name; "dalal" also means broker or tout, an unhelpful echo for a paper-only research tool |
 | Chakra Desk | 7 repositories already match "chakra desk" |
 | Nifty Nebula | 2 matches, and it suggests the index rather than a research desk |
-| Dalal Swarm | 1 match, and "swarm" is only one of the five ideas |
 
 ## What the research found
 
@@ -18,7 +21,7 @@ for Indian markets. A GitHub search found no repository called `neondalal`. Othe
 Each video was downloaded once, sampled at 2 frames per second into contact sheets, and its densest frame was read at
 full resolution. I did this one video at a time, with single-threaded ffmpeg, to stay inside 3 GB of RAM.
 
-| Post | Video (frame by frame) | What NeonDalal takes |
+| Post | Video (frame by frame) | What TradeTrekLens takes |
 |---|---|---|
 | [TGweb3333](https://x.com/TGweb3333/status/2128437432928604174), "下跌猎手" (Dip Hunter, 30 s) | Dark dashboard: a 200 → 3,947.62 USD "overnight" counter; 138 trades, 117 won, 84.8%; a ladder of limit buys under a 5-day-high drop; average cost; take-profit at 1.05–1.12×; a 25% position cap; Micron, Nvidia and Nasdaq-100 worked examples; a "never sell at a loss" rule | The five formulas, run as a paper book on NSE names. It also does what the video does not: it reports the bags (open losers), their deepest drawdown and the capital they lock. |
 | [Slonski_rt](https://x.com/Slonski_rt/status/2128223004031377907), /swarm rules (19 s) | Cream poster with an orange accent: a coordinator, worker cards each with "owns" and "done when", a verifier for every 2–4 workers, sleeping workers at 0 tokens, and a monitor that only wakes when everyone is quiet | The swarm board: per-worker shard files, verifiers that re-run a sample and must match exactly, a sleeping state, and a stall monitor |
@@ -31,23 +34,23 @@ animation is the data.
 
 ### BetaList (trading, fintech, finance, AI topics; 25 launch pages read)
 
-| Seen on BetaList | Idea | In NeonDalal |
+| Seen on BetaList | Idea | In TradeTrekLens |
 |---|---|---|
 | tickerseer: "Stock research that keeps score in public" | Public scorekeeping | Every survivor keeps `first_seen` and `last_validated`, demotions stay listed with a reason, and the journal can be searched |
 | Critivest: "see why they match" | Explain each result | Every rejected idea names the first test it failed; "closest misses" show how many tests passed |
-| AlphaRanks.ai: nightly scores | Scheduled runs | `neondalal run --forever --interval 3600` |
+| AlphaRanks.ai: nightly scores | Scheduled runs | `tradetreklens run --forever --interval 3600` |
 | PutFinder / VolaMint: "transparent, rules-based ranks" | No black box | Strategies are plain JSON rules and the gate thresholds are printed |
 | Tradoshi / TakeJournal: risk before trading, rule checks | Risk first | The Dip Hunter card shows bags, deepest loss and locked capital next to the win rate |
-| Deep Blue Alpha: whale tracker | Follow large money | Left to TOP, which already has bulk and block deals; NeonDalal reads TOP rather than duplicating it |
+| Deep Blue Alpha: whale tracker | Follow large money | Left to TOP, which already has bulk and block deals; TradeTrekLens reads TOP rather than duplicating it |
 
 ### Discord (Disboard, read through a browser because of the Cloudflare check)
 
 Indian communities such as Hedger's Hub (Nifty, Bank Nifty, live NSE updates) and the larger options servers share
-signals and digests inside Discord. NeonDalal therefore has `neondalal alert`, a digest made for Discord:
+signals and digests inside Discord. TradeTrekLens therefore has `tradetreklens alert`, a digest made for Discord:
 - it stays under 2,000 characters;
 - it pings no one (`allowed_mentions` is empty and `@everyone` and `@here` are defused);
 - it carries the disclaimer;
-- it is a dry run unless you pass `--send` with `NEONDALAL_DISCORD_WEBHOOK` set.
+- it is a dry run unless you pass `--send` with `TRADETREKLENS_DISCORD_WEBHOOK` set.
 
 It never claims a win rate on its own: the bag count is always next to it.
 
@@ -65,7 +68,7 @@ snapshot.build(last_run, memory) → /api/snapshot → web (four sides + gate to
 ```
 
 - **Standard library only.** No NumPy and no pandas. Nifty 50 runs peak at about 220 MB; demo runs at about 50 MB.
-- **No database lock.** NeonDalal reads TOP over its HTTP API, so it can run next to a TOP server that holds its
+- **No database lock.** TradeTrekLens reads TOP over its HTTP API, so it can run next to a TOP server that holds its
   DuckDB file.
 - **Local and paper only.** The server binds 127.0.0.1, refuses path traversal and caps request bodies.
 
@@ -99,8 +102,8 @@ and the Discord digest reports the open losses rather than a win rate.
 
 ## Framing rules
 
-- "Dalal" also means broker or tout. NeonDalal is neither: "Paper only · not a broker · not advice" is on the page
-  header, on the dashboard square itself (so it is in every screenshot), in the README and in every digest.
+- TradeTrekLens is paper only and is not a broker: "Paper only · not a broker · not advice" is on the page header, on
+  the dashboard square itself (so it is in every screenshot), in the README and in every digest.
 - Demo data uses made-up names (`DEMO00` ...) and a "Demo index", so no screenshot or GIF shows a real stock.
 - Strategies that pass the gate are called hypotheses about past data, never picks, and no post names a stock.
 

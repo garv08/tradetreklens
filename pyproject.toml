@@ -3,7 +3,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "neondalal"
+name = "tradetreklens"
 version = "0.1.0"
 description = "A neon research desk for NSE: six agents propose strategies, a seven-test gate kills luck, the Dip Hunter shows its bags, a swarm board runs it and a memory that dreams keeps the lessons. Paper only."
 readme = "README.md"
@@ -14,13 +14,13 @@ keywords = ["nse", "nifty", "india", "backtesting", "deflated-sharpe", "walk-for
 dependencies = []
 
 [project.scripts]
-neondalal = "neondalal.cli:main"
+tradetreklens = "tradetreklens.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/garv08/neondalal"
+Homepage = "https://github.com/garv08/tradetreklens"
 
 [tool.setuptools.packages.find]
-include = ["neondalal*"]
+include = ["tradetreklens*"]
 
 [tool.setuptools.package-data]
-neondalal = ["web/*"]
+tradetreklens = ["web/*"]

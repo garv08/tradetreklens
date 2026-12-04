@@ -84,7 +84,7 @@ class Memory:
             f["text"], f["last"] = text, run_id
         rounds = int(self.get("dream_rounds", "0")) + 1
         self.put("dream_rounds", str(rounds))
-        header = [f"# NeonDalal memory", f"", f"Consolidated {rounds} time(s) from {self.runs()} run(s). Paper research, not advice.", ""]
+        header = [f"# TradeTrekLens memory", f"", f"Consolidated {rounds} time(s) from {self.runs()} run(s). Paper research, not advice.", ""]
         body_budget = max_lines - len(header)
         per_section = {s: sorted([v for (sec, _), v in facts.items() if sec == s], key=lambda v: (-v["seen"], -v["last"])) for s in SECTIONS}
         lines: list[str] = []
